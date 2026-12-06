@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AbsenceProject.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d8358ee8a6c489cc0e3ebeb9c1674bbb010fa911")]
 [assembly: System.Reflection.AssemblyProductAttribute("AbsenceProject.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AbsenceProject.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

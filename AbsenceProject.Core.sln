@@ -2,6 +2,8 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AbsenceProject.Core", "AbsenceProject.Core\AbsenceProject.Core.csproj", "{760F8629-047B-4668-810A-D6652C94B75F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AbsenceProject.UI", "AbsenceProject.UI\AbsenceProject.UI.csproj", "{27900D8F-68C6-4FFB-9A0A-A040E019BED8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +14,9 @@ Global
 		{760F8629-047B-4668-810A-D6652C94B75F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{760F8629-047B-4668-810A-D6652C94B75F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{760F8629-047B-4668-810A-D6652C94B75F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{27900D8F-68C6-4FFB-9A0A-A040E019BED8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{27900D8F-68C6-4FFB-9A0A-A040E019BED8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{27900D8F-68C6-4FFB-9A0A-A040E019BED8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{27900D8F-68C6-4FFB-9A0A-A040E019BED8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
