@@ -12,4 +12,9 @@
       <ProjectReference Include="..\AbsenceProject.Core\AbsenceProject.Core.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Widgets\" />
+      <Folder Include="ViewModels\" />
+    </ItemGroup>
+
 </Project>
