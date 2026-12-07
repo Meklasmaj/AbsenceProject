@@ -6,8 +6,8 @@ namespace AbsenceProject.Core.Models
 {
     public class Student : Person
     {
-        private int _studentID;
-        private SchoolClass? _schoolClass;
+        private readonly int _studentID;
+        private readonly SchoolClass? _schoolClass;
 
         // Properties til at få adgang til at hente og sette StudentID og SchoolClass
         //public int StudentID { get => _studentID; set => _studentID = value; }
