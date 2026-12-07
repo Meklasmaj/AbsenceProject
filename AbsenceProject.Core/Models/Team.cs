@@ -7,30 +7,30 @@ namespace AbsenceProject.Core.Models
 {
     public class Team
     {
-        private readonly int _teamID;
+        private readonly int _teamId;
         private readonly string _name;
-        private readonly int _year;
+        private readonly int _startYear;
 
         // Constructor til at initialisere et Team med et teamID, name og year
-        public Team(int teamID, string name, int year)
+        public Team(int teamId, string name, int startYear)
         {
-            _teamID = teamID;
+            _teamId = teamId;
             _name = name;
-            _year = year;
+            _startYear = startYear;
         }
         
         // Metoder til KUN at hente private felter
-        public int TeamID()
+        public int TeamId
         {
-            return _teamID;
+            get => _teamId;
         }
-        public string Name()
+        public string Name
         {
-            return _name;
+            get => _name;
         }
-        public int Year()
+        public int StartYear
         {
-            return _year;
+            get => _startYear;
         }
     }
 }

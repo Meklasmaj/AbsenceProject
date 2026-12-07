@@ -9,28 +9,28 @@ namespace AbsenceProject.Core.Models
     {
         private readonly int _schoolClassID;
         private readonly string _name;
-        private readonly int _year;
+        private readonly int _startYear;
 
         // Constructor til at initialisere en SchoolClass med et schoolClassID, name og year
-        public SchoolClass(int schoolClassID, string name, int year)
+        public SchoolClass(int schoolClassID, string name, int startYear)
         {
             _schoolClassID = schoolClassID;
             _name = name;
-            _year = year;
+            _startYear = startYear;
         }
 
         // Metoder til KUN at hente private felter
-        public int SchoolClassID()
+        public int SchoolClassID
         {
-            return _schoolClassID;
+            get => _schoolClassID;
         }
-        public string Name()
+        public string Name
         {
-            return _name;
+            get => _name;
         }
-        public int Year()
+        public int StartYear
         {
-            return _year;
+            get => _startYear;
         }
     }
 }
