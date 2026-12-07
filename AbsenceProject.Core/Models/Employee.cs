@@ -4,14 +4,9 @@ using System.Text;
 
 namespace AbsenceProject.Core.Models
 {
-    public class Employee : Person
+    public class Employee(string firstName, string lastName, int employeeID) : Person(firstName, lastName)
     {
-        private readonly int _employeeID;
-
-        public Employee(string firstName, string lastName, int employeeID) : base(firstName, lastName)
-        {
-            _employeeID = employeeID;
-        }
+        private readonly int _employeeID = employeeID;
 
         public int EmployeeID()
         {
