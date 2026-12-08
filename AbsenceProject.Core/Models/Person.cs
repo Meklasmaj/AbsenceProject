@@ -4,19 +4,21 @@ using System.Text;
 
 namespace AbsenceProject.Core.Models
 {
-    public class Person(string firstName, string lastName)
+    public abstract class Person
     {
-        private readonly string _firstName = firstName;
-        private readonly string _lastName = lastName;
+        private readonly string _firstName;
+        private readonly string _lastName;
 
-        // Metoder til KUN at hente private felter
-        public string FirstName()
+        // Properties til at få adgang til at hente FirstName og LastName
+        public string FirstName { get => _firstName; }
+        public string LastName { get => _lastName; }
+        public string FullName => $"{FirstName} {LastName}";
+
+        // Constructor til at initialisere en Person med et fornavn og efternavn
+        public Person(string firstName, string lastName)
         {
-            return _firstName;
-        }
-        public string LastName()
-        {
-            return _lastName;
+            _firstName = firstName;
+            _lastName = lastName;   
         }
     }
 }
