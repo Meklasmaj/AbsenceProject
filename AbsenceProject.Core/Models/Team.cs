@@ -30,7 +30,7 @@ namespace AbsenceProject.Core.Models
             }
         }
 
-        public int StartYear 
+        public int StartYear
         {
             get => _startYear;
             set
@@ -45,6 +45,7 @@ namespace AbsenceProject.Core.Models
                 }
                 _startYear = value;
             }
+        }
 
         // Constructor til at initialisere et Team med et teamID, name og year
         public Team(int teamId, string name, int startYear)
