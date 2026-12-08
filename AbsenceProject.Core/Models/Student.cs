@@ -6,35 +6,23 @@ namespace AbsenceProject.Core.Models
 {
     public class Student : Person
     {
-        private readonly int _studentID;
-        private readonly SchoolClass? _schoolClass;
+        // Variabel og Properties til at holde styr på studentId
+        private readonly int _studentId;
+        public int StudentId => _studentId;
 
-        // Properties til at få adgang til at hente og sette StudentID og SchoolClass
-        //public int StudentID { get => _studentID; set => _studentID = value; }
-        //public SchoolClass? SchoolClass { get => _schoolClass; set => _schoolClass = value; }
-
-        // Constructor til at initialisere en student med et studentID
-        public Student(string firstName, string lastName, int studentID) : base(firstName, lastName)
-        {
-            _studentID = studentID;
+        // Variabel og Properties til at holde styr på SchoolClass
+        private SchoolClass? _schoolClass;
+        public SchoolClass? SchoolClass { 
+            get => _schoolClass; 
+            set => _schoolClass = value; 
         }
 
-        // Constructor til at initialisere en student med et studentID og en skoleklasse
-        public Student(string firstName, string lastName, int studentID, SchoolClass? schoolClass) : base(firstName, lastName)
+        // Constructor til at initialisere en student med et studentId og en skoleklasse (alternativt null)
+        public Student(string firstName, string lastName, int studentId, SchoolClass? schoolClass = null) : base(firstName, lastName)
         {
-            _studentID = studentID;
+            _studentId = studentId;
             _schoolClass = schoolClass;
         }
 
-        // Metoder til kun at hente og returnere StudentID og SchoolClass
-        public int StudentID()
-        {
-            return _studentID;
-        }
-
-        public SchoolClass? SchoolClass()
-        {
-            return _schoolClass;
-        }
     }
 }
