@@ -20,17 +20,17 @@ namespace AbsenceProject.Core.Models
         }
         
         // Metoder til KUN at hente private felter
-        public int TeamId
+        public int TeamId()
         {
-            get => _teamId;
+            return _teamId;
         }
-        public string Name
+        public string Name()
         {
-            get => _name;
+            return _name;
         }
-        public int StartYear
+        public int StartYear()
         {
-            get => _startYear;
+            return _startYear;
         }
     }
 }
