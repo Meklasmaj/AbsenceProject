@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace AbsenceProject.Core.Models;
 
-namespace AbsenceProject.Core.Models
+public enum AttendanceStatus
 {
-    public enum AttendanceStatus
-    {
-        Present,
-        Absent
-    }
+    Present,
+    Absent
 }
