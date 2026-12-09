@@ -83,10 +83,10 @@ namespace AbsenceProject.Core.Repositories
 
         // Fælles start på query for metoderne GetAll, GetById, GetByClassName: Student joined med SchoolClass (INNER JOIN)
         private const string SelectStudents = @"
-        SELECT s.StudentId, s.FirstName, s.LastName,
-               c.SchoolClassId, c.Name AS ClassName, c.Year AS ClassYear
-        FROM Student s
-        JOIN SchoolClass c ON c.SchoolClassId = s.SchoolClassId";
+        SELECT s.Student_PersonId AS StudentId, s.FirstName, s.LastName,
+               c.SchoolClassId, c.Name AS ClassName, c.ClassYear
+        FROM STUDENT_PERSON s
+        JOIN SCHOOLCLASS c ON c.SchoolClassId = s.SchoolClassId";
 
         public DatabaseStudentRepository(string connectionString)
         {
@@ -111,7 +111,7 @@ namespace AbsenceProject.Core.Repositories
             connection.Open();
 
             using var command = new SqlCommand(
-                SelectStudents + " WHERE s.StudentId = @StudentId",
+                SelectStudents + " WHERE s.Student_PersonId = @StudentId",
                 connection);
             command.Parameters.AddWithValue("@StudentId", id); // SQL behandler Id som parameter. Evt. forsøg på SQL-injection forhindres
 
