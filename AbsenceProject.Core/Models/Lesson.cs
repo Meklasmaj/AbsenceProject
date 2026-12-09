@@ -50,8 +50,8 @@ namespace AbsenceProject.Core.Models
         // Constructor til at initialisere en Lesson
         public Lesson(int lessonId, int teamId, DateOnly date, TimeOnly startTime, TimeOnly endTime, int lessonNumber)
         {
-            LessonId = lessonId;
-            TeamId = teamId;
+            _lessonId = lessonId;
+            _teamId = teamId;
             Date = date;
             StartTime = startTime;
             EndTime = endTime;

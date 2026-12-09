@@ -8,7 +8,7 @@ namespace AbsenceProject.Core.Models
         private readonly int _roleId;
         public int RoleId => _roleId;
 
-        private string _title;
+        private string _title = string.Empty;
         public string Title {
             get => _title;
             set
@@ -25,7 +25,7 @@ namespace AbsenceProject.Core.Models
         public Role(int roleId, string title)
         {
             _roleId = roleId;
-            _title = title;
+            Title = title;
         }
     }
 }

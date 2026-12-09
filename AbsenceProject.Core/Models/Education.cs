@@ -31,7 +31,7 @@
             _educationId = educationId;
             _type = type;
             _startDate = startDate;
-            _endDate = endDate;
+            EndDate = endDate;
         }
     }
 }

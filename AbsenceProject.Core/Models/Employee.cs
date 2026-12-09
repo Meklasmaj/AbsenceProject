@@ -7,15 +7,12 @@ namespace AbsenceProject.Core.Models
     public class Employee : Person
     {
         private readonly int _employeeId;
-        private readonly List<Role> _roles = new();
+        private readonly List<Role> _roles = [];
 
         public int EmployeeId { get => _employeeId; }
         public IReadOnlyList<Role> Roles => _roles; // Read-only property til at hente rolle-listen og forhindre ekstern modification
 
-        public Employee(string firstName, string lastName, int employeeId) : base(firstName, lastName)
-        {
-            _employeeId = employeeId;
-        }
+        public Employee(string firstName, string lastName, int employeeId) : base(firstName, lastName) => _employeeId = employeeId;
 
         // Metode til at tilføje en rolle til en medarbejder
         public void AddRole(Role role)

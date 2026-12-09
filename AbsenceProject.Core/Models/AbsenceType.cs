@@ -6,22 +6,29 @@ namespace AbsenceProject.Core.Models
     {
         // Private variabler til at holde styr på AbsenceTypeId, Name og IsIncluded
         private readonly int _absenceTypeId;
-        private string _name;
-        private bool _isIncluded;
+        private string _name = string.Empty;
+        private bool _isIncluded = false;
 
         // Constructor til at initialisere en AbsenceType med et absenceTypeId, name og isIncluded
         public AbsenceType(int absenceTypeId, string name, bool isIncluded)
         {
             _absenceTypeId = absenceTypeId;
-            _name = name;
-            _isIncluded = isIncluded;
+            Name = name;
+            IsIncluded = isIncluded;
         }
 
         public int AbsenceTypeId => _absenceTypeId;
         public string Name
         {
             get => _name;
-            set => _name = value;
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    throw new ArgumentException("Name cannot be null or whitespace.", nameof(value));
+                }
+                _name = value;
+            }
         }
         public bool IsIncluded
         {

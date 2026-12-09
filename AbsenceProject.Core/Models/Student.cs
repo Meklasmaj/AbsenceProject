@@ -21,7 +21,7 @@ namespace AbsenceProject.Core.Models
         public Student(string firstName, string lastName, int studentId, SchoolClass? schoolClass = null) : base(firstName, lastName)
         {
             _studentId = studentId;
-            _schoolClass = schoolClass;
+            SchoolClass = schoolClass;
         }
 
     }

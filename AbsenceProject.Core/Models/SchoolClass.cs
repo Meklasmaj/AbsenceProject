@@ -8,7 +8,7 @@ namespace AbsenceProject.Core.Models
     public class SchoolClass
     {
         private readonly int _schoolClassId;
-        private string _name;
+        private string _name = string.Empty;
         private int _startYear;
         private readonly int _educationId;
 
@@ -32,9 +32,9 @@ namespace AbsenceProject.Core.Models
             get => _startYear;
             set
             {
-                if (value < 2000 || value > DateTime.Now.Year)
+                if(value < 2000 || value > DateTime.Now.Year)
                 {
-                    throw new ArgumentOutOfRangeException("StartYear must be between 2000 and the current year.");
+                    throw new ArgumentException("Start year must be between 2000 and the current year.");
                 }
                 _startYear = value;
             }
@@ -45,9 +45,9 @@ namespace AbsenceProject.Core.Models
         public SchoolClass(int schoolClassId, string name, int startYear, int educationId)
         {
             _schoolClassId = schoolClassId;
-            _name = name;
-            _startYear = startYear;
             _educationId = educationId;
+            Name = name;
+            StartYear = startYear;
         }                
     }
 }

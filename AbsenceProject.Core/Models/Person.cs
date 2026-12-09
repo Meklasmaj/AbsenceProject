@@ -6,8 +6,8 @@ namespace AbsenceProject.Core.Models
 {
     public abstract class Person
     {
-        private string _firstName;
-        private string _lastName;
+        private string _firstName = string.Empty;
+        private string _lastName = string.Empty;
 
         // Properties til at få adgang til at hente FirstName og LastName
         public string FirstName { 
@@ -37,8 +37,8 @@ namespace AbsenceProject.Core.Models
         // Constructor til at initialisere en Person med et fornavn og efternavn
         public Person(string firstName, string lastName)
         {
-            _firstName = firstName;
-            _lastName = lastName;   
+            FirstName = firstName;
+            LastName = lastName;
         }
     }
 }

@@ -8,7 +8,7 @@ namespace AbsenceProject.Core.Models
         private readonly int _subjectId;
         public int SubjectId => _subjectId;
         
-        private string _title;
+        private string _title = string.Empty;
         public string Title {
             get => _title;
             set
@@ -21,18 +21,25 @@ namespace AbsenceProject.Core.Models
             }
         }
 
-        private string _level;
+        private string _level = string.Empty;
         public string Level { 
             get => _level;
-            set => _level = value;
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    throw new ArgumentException("Level cannot be null or whitespace.", nameof(value));
+                }
+                _level = value;
+            }
         }
 
         // Constructor til at initialisere en Subject med et subjectId, title og level
         public Subject(int subjectId, string title, string level)
         {
             _subjectId = subjectId;
-            _title = title;
-            _level = level;
+            Title = title;
+            Level = level;
         }
     }
 }

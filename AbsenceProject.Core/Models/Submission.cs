@@ -16,7 +16,7 @@ namespace AbsenceProject.Core.Models
             _submissionId = submissionId;
             _studentId = studentId;
             _assignmentId = assignmentId;
-            _status = status;
+            Status = status;
         }
 
         // Properties til at få adgang til variablerne
