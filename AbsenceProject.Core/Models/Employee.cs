@@ -20,25 +20,16 @@ namespace AbsenceProject.Core.Models
         // Metode til at tilføje en rolle til en medarbejder
         public void AddRole(Role role)
         {
-            if (role == null)
-            {
-                throw new ArgumentNullException(nameof(role), "Role cannot be null.");
-            }
-            if (_roles.Any(r => r.RoleId == role.RoleId)) return;
-            if (!_roles.Contains(role))
-            {
-                _roles.Add(role);
-            }
+            ArgumentNullException.ThrowIfNull(role); // Kaster en ArgumentNullException, hvis role er null
+            if (_roles.Any(r => r.RoleId == role.RoleId)) return; // Undgå at tilføje en rolle, hvis den allerede findes
+            _roles.Add(role);
         }
 
         // Metode til at fjerne en rolle fra en medarbejder
-        public void RemoveRole(Role role)
+        public bool RemoveRole(Role role)
         {
-            if (role == null)
-            {
-                throw new ArgumentNullException(nameof(role), "Role cannot be null.");
-            }
-            _roles.Remove(role);
+            ArgumentNullException.ThrowIfNull(role); // Kaster en ArgumentNullException, hvis role er null
+            return _roles.RemoveAll(r => r.RoleId == role.RoleId) > 0; // Returnerer true, hvis en rolle blev fjernet, ellers false
         }
     }
 }
