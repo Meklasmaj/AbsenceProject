@@ -5,6 +5,7 @@ namespace AbsenceProject.Core.Models
     public class Lesson
     {
         // Private variabler til at holde styr på LessonId, TeamId, Date, StartTime, EndTime og LessonNumber
+        private const int LessonLength = 2; // Lesson length in hours
         private readonly int _lessonId;
         private readonly int _teamId;
         private DateOnly _date;
@@ -33,9 +34,9 @@ namespace AbsenceProject.Core.Models
                 {
                     throw new ArgumentException("End time cannot be earlier than start time.");
                 }
-                else if (value > _startTime.AddHours(3))
+                else if (value - _startTime > TimeSpan.FromHours(LessonLength))
                 {
-                    throw new ArgumentException("End time cannot be more than 3 hours after start time.");
+                    throw new ArgumentException($"End time cannot be more than {LessonLength} hours after start time.");
                 }
                 _endTime = value;
             }
@@ -49,12 +50,12 @@ namespace AbsenceProject.Core.Models
         // Constructor til at initialisere en Lesson
         public Lesson(int lessonId, int teamId, DateOnly date, TimeOnly startTime, TimeOnly endTime, int lessonNumber)
         {
-            _lessonId = lessonId;
-            _teamId = teamId;
-            _date = date;
-            _startTime = startTime;
-            _endTime = endTime;
-            _lessonNumber = lessonNumber;
+            LessonId = lessonId;
+            TeamId = teamId;
+            Date = date;
+            StartTime = startTime;
+            EndTime = endTime;
+            LessonNumber = lessonNumber;
         }
     }
 }

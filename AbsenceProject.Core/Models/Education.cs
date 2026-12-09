@@ -21,10 +21,6 @@
                 {
                     throw new ArgumentException("End date cannot be earlier than start date.");
                 }
-                else if(value > _startDate.AddDays(1))
-                {
-                    throw new ArgumentException("End date cannot be tomorrow.");
-                }
                 _endDate = value;
             }
         }
