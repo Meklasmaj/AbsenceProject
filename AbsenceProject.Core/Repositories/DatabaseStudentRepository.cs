@@ -11,7 +11,77 @@ namespace AbsenceProject.Core.Repositories
     {
         private readonly string _connectionString;
 
-        // Fælles start på query for metoderne GetAll, GetById, GetByClassName: Student joined med SchoolClass
+        public void Add(Student student)
+        {
+            if (student.SchoolClass == null)
+                throw new ArgumentException("En elev skal tilhøre en klasse", nameof(student));
+
+            string query = "INSERT INTO STUDENT_PERSON (FirstName, LastName, SchoolClassId) " +
+                           "VALUES (@FirstName, @LastName, @SchoolClassId)";
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@FirstName", student.FirstName);
+                command.Parameters.AddWithValue("@LastName", student.LastName);
+                command.Parameters.AddWithValue("@SchoolClassId", student.SchoolClass.SchoolClassId);
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
+        public void Update(Student student)
+        {
+            if (student.SchoolClass == null)
+                throw new ArgumentException("En elev skal tilhøre en klasse", nameof(student));
+
+            string query = "UPDATE STUDENT_PERSON " +
+                           "SET FirstName = @FirstName, LastName = @LastName, SchoolClassId = @SchoolClassId " +
+                           "WHERE Student_PersonId = @StudentId";
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@FirstName", student.FirstName);
+                command.Parameters.AddWithValue("@LastName", student.LastName);
+                command.Parameters.AddWithValue("@SchoolClassId", student.SchoolClass.SchoolClassId);
+                command.Parameters.AddWithValue("@StudentId", student.StudentId);
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
+        public void Remove(int id)
+        {
+            // Først slettes de rækker I ATTENDANCE og STUDENT_PERSON_TEAM der refererer til eleven
+            // Ellers vil ON DELETE NO ACTION afvise sletningen.
+            string query = "DELETE FROM ATTENDANCE WHERE Student_PersonId = @StudentId; " +
+                           "DELETE FROM STUDENT_PERSON_TEAM WHERE Student_PersonId = @StudentId; " +
+                           "DELETE FROM STUDENT_PERSON WHERE Student_PersonId = @StudentId;";
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+                SqlTransaction transaction = connection.BeginTransaction();
+
+                try
+                {
+                    SqlCommand command = new SqlCommand(query, connection, transaction); //query bestående af 3 DELETE statements behandles som en transaction
+                    command.Parameters.AddWithValue("@StudentId", id);
+                    command.ExecuteNonQuery(); // command udføres, men er ikke permanent og kan kun ses af den udførende
+
+                    transaction.Commit(); // Transaktionen er permanent og kan ses af andre.
+                }
+                catch
+                {
+                    transaction.Rollback(); // Hvis command.ExecuteNonQuery() fejler, rulles alle ændringer tilbage
+                    throw;
+                }
+            }
+        }
+
+
+        // Fælles start på query for metoderne GetAll, GetById, GetByClassName: Student joined med SchoolClass (INNER JOIN)
         private const string SelectStudents = @"
         SELECT s.StudentId, s.FirstName, s.LastName,
                c.SchoolClassId, c.Name AS ClassName, c.Year AS ClassYear
