@@ -8,20 +8,46 @@ namespace AbsenceProject.Core.Models
     public class SchoolClass
     {
         private readonly int _schoolClassId;
-        private readonly string _name;
-        private readonly int _startYear;
+        private string _name;
+        private int _startYear;
+        private readonly int _educationId;
+
 
         // Properties til at få adgang til at hente SchoolClassId, Name, StartYear
         public int SchoolClassId { get => _schoolClassId; }
-        public string Name { get => _name; }
-        public int StartYear { get => _startYear; }
+        public string Name 
+        { 
+            get => _name;
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    throw new ArgumentException("Name cannot be null or whitespace.");
+                }
+                _name = value;
+            }
+        }
+        public int StartYear
+        { 
+            get => _startYear;
+            set
+            {
+                if (value < 2000 || value > DateTime.Now.Year)
+                {
+                    throw new ArgumentOutOfRangeException("StartYear must be between 2000 and the current year.");
+                }
+                _startYear = value;
+            }
+        }
+        public int EducationId => _educationId;
 
         // Constructor til at initialisere en SchoolClass med et schoolClassId, name og year
-        public SchoolClass(int schoolClassId, string name, int startYear)
+        public SchoolClass(int schoolClassId, string name, int startYear, int educationId)
         {
             _schoolClassId = schoolClassId;
             _name = name;
             _startYear = startYear;
+            _educationId = educationId;
         }                
     }
 }
