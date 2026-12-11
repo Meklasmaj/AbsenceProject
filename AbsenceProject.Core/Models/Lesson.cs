@@ -5,7 +5,7 @@ namespace AbsenceProject.Core.Models
     public class Lesson
     {
         // Private variabler til at holde styr på LessonId, TeamId, Date, StartTime, EndTime og LessonNumber
-        private const int LessonLength = 2; // Lesson length in hours
+        private const double LessonLength = 1.5; // Lesson length in hours
         private readonly int _lessonId;
         private readonly int _teamId;
         private DateOnly _date;
