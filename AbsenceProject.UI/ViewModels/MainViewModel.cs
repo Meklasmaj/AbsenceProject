@@ -16,8 +16,8 @@ public class MainViewModel : ViewModelBase
         }
     }
     
-    private ViewModelBase _navBar;
-    public ViewModelBase NavBar
+    private NavigationBarViewModel _navBar;
+    public NavigationBarViewModel NavBar
     {
         get => _navBar;
         set
