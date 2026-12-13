@@ -1,9 +1,8 @@
-﻿using AbsenceProject.Core.Interfaces;
+﻿using AbsenceProject.Core;
 using Microsoft.Extensions.Configuration;
 using System.Configuration;
 using System.Data;
 using System.Windows;
-using AbsenceProject.Core.Repositories;
 using AbsenceProject.UI.ViewModels;
 
 namespace AbsenceProject.UI;

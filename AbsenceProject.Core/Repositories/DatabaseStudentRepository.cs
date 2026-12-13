@@ -156,7 +156,8 @@ namespace AbsenceProject.Core.Repositories
                 var schoolClass = new SchoolClass( // Nyt SchoolClass objekt
                 schoolClassId: reader.GetInt32(reader.GetOrdinal("SchoolClassId")), // Indlæs rækkens værdi for den angivne kolonne
                 name: reader.GetString(reader.GetOrdinal("ClassName")),
-                startYear: reader.GetInt32(reader.GetOrdinal("ClassYear")));
+                startYear: reader.GetInt32(reader.GetOrdinal("ClassYear")),
+                educationId: reader.GetInt32(reader.GetOrdinal("EducationId")));
 
 
                 var student = new Student( // Nyt Student objekt med tilhørende SchoolClass
