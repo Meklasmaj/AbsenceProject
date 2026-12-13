@@ -17,7 +17,8 @@ namespace AbsenceProject.Core.Repositories
         public List<Student> GetAll()
         {
             using var connection = new SqlConnection(_connectionString); // using: Dispose() kaldes når var ikke er i scope længere.
-            using var command = CreateProcedure("dbo.usp_Student_GetAll", connection);
+            using var command = new SqlCommand("dbo.usp_Student_GetAll", connection);
+            command.CommandType = CommandType.StoredProcedure; // Fortæller, at teksten er navnet på en stored procedure og ikke en query
 
             connection.Open();
             return ReadStudents(command);
@@ -27,7 +28,8 @@ namespace AbsenceProject.Core.Repositories
         public Student? GetById(int id)
         {
             using var connection = new SqlConnection(_connectionString);
-            using var command = CreateProcedure("dbo.usp_Student_GetById", connection);
+            using var command = new SqlCommand("dbo.usp_Student_GetById", connection);
+            command.CommandType = CommandType.StoredProcedure;
             command.Parameters.Add("@StudentId", SqlDbType.Int).Value = id; // SQL behandler Id som parameter. Evt. forsøg på SQL-injection forhindres
 
             connection.Open();
@@ -37,7 +39,8 @@ namespace AbsenceProject.Core.Repositories
         public List<Student> GetByClassName(string className)
         {
             using var connection = new SqlConnection(_connectionString);
-            using var command = CreateProcedure("dbo.usp_Student_GetByClassName", connection);
+            using var command = new SqlCommand("dbo.usp_Student_GetByClassName", connection);
+            command.CommandType = CommandType.StoredProcedure;
             command.Parameters.Add("@ClassName", SqlDbType.NVarChar, 10).Value = className; // Type og længde svarer til parameteren i proceduren
 
             connection.Open();
@@ -47,7 +50,8 @@ namespace AbsenceProject.Core.Repositories
         public List<Student> SearchByName(string searchText)
         {
             using var connection = new SqlConnection(_connectionString);
-            using var command = CreateProcedure("dbo.usp_Student_SearchByName", connection);
+            using var command = new SqlCommand("dbo.usp_Student_SearchByName", connection);
+            command.CommandType = CommandType.StoredProcedure;
             command.Parameters.Add("@SearchText", SqlDbType.NVarChar, 101).Value = searchText; // % wildcard til LIKE tilføjes i proceduren
 
             connection.Open();
@@ -58,7 +62,8 @@ namespace AbsenceProject.Core.Repositories
         public void Add(Student student)
         {
             using var connection = new SqlConnection(_connectionString);
-            using var command = CreateProcedure("dbo.usp_Student_Add", connection);
+            using var command = new SqlCommand("dbo.usp_Student_Add", connection);
+            command.CommandType = CommandType.StoredProcedure;
             AddStudentParameters(command, student);
 
             connection.Open();
@@ -69,7 +74,8 @@ namespace AbsenceProject.Core.Repositories
         public void Update(Student student)
         {
             using var connection = new SqlConnection(_connectionString);
-            using var command = CreateProcedure("dbo.usp_Student_Update", connection);
+            using var command = new SqlCommand("dbo.usp_Student_Update", connection);
+            command.CommandType = CommandType.StoredProcedure;
             command.Parameters.Add("@StudentId", SqlDbType.Int).Value = student.StudentId;
             AddStudentParameters(command, student);
 
@@ -82,17 +88,12 @@ namespace AbsenceProject.Core.Repositories
         public void Remove(int id)
         {
             using var connection = new SqlConnection(_connectionString);
-            using var command = CreateProcedure("dbo.usp_Student_Remove", connection);
+            using var command = new SqlCommand("dbo.usp_Student_Remove", connection);
+            command.CommandType = CommandType.StoredProcedure;
             command.Parameters.Add("@StudentId", SqlDbType.Int).Value = id;
 
             connection.Open();
             command.ExecuteNonQuery();
-        }
-
-        // Fælles for alle metoder: CommandType fortæller, at teksten er navnet på en stored procedure og ikke en query
-        private static SqlCommand CreateProcedure(string name, SqlConnection connection)
-        {
-            return new SqlCommand(name, connection) { CommandType = CommandType.StoredProcedure };
         }
 
         // Fælles for Add og Update
