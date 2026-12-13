@@ -12,12 +12,12 @@ namespace AbsenceProject.Core.Models
         public int AttendanceId { get => _attendanceId; }
         
         // Variabel og Properties studentId
-        private readonly int _studentId;
-        public int StudentId { get => _studentId; }
+        private readonly Student _student;
+        public Student Student { get => _student; }
 
         // Variabel og Properties lessonId
-        private readonly int _lessonId;
-        public int LessonId { get => _lessonId; }
+        private readonly Lesson _lesson;
+        public Lesson Lesson { get => _lesson; }
 
         // Variabel og Properties AttendanceStatus
         private AttendanceStatus _status;
@@ -56,11 +56,11 @@ namespace AbsenceProject.Core.Models
         }
 
         // Constructor til at initialisere Attendace med AttendenceId, StudentId, LessonId, AttendanceStatus, AbsencePercent og AbsenceType
-        public Attendance(int attendanceId, int studentId, int lessonId, AttendanceStatus status, double? absencePercent, AbsenceType? absenceType = null)
+        public Attendance(int attendanceId, Student student, Lesson lesson, AttendanceStatus status, double? absencePercent, AbsenceType? absenceType = null)
         {
             _attendanceId = attendanceId;
-            _studentId = studentId;
-            _lessonId = lessonId;
+            _student = student;
+            _lesson = lesson;
             AbsencePercent = absencePercent;
             Status = status;
             AbsenceType = absenceType;
