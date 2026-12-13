@@ -22,6 +22,7 @@ public abstract class ViewModelBase : INotifyPropertyChanged
             {"BorderColor","#e2e4e8"},
             {"PrimaryColor","#ffffff"},
             {"HintColor","#f3f4f6"},
+            {"SelectedColor", "#e6f1fb"},
             {"PrimaryRedColor","#fcebeb"},
             {"PrimaryBlueColor","#378add"},
             {"HintBlueColor", "#378add"},
