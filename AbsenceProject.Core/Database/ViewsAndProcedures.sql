@@ -1,5 +1,4 @@
 ﻿-- Tilføjer view og stored procedures til FravaerDB. Køres efter CreateDatabase.sql.
--- Ændrer ikke tabeller eller data og kan køres igen (CREATE OR ALTER).
 
 USE FravaerDB;
 GO

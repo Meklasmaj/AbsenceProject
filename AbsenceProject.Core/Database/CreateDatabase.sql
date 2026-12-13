@@ -1,7 +1,4 @@
 ﻿-- Opretter FravaerDB med tabeller, constraints og opdigtede testdata.
--- Alle navne og alt fravær er opdigtet (ingen rigtige persondata, GDPR).
--- Kan altid køres igen: alle tabeller slettes og oprettes på ny, så alle data nulstilles.
--- Gem filen som UTF-8 med BOM, pga. danske karakterer æ, ø og å.
 
 ---------------------------------------------------------------------------
 -- Database med dansk collation
