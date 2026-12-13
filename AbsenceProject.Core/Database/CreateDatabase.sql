@@ -89,7 +89,7 @@ CREATE TABLE dbo.ATTENDANCE (                     -- Fremmøde
     Student_PersonId INT NOT NULL,
     LessonId         INT NOT NULL,
     Status           NVARCHAR(20) NOT NULL,
-    AbsenceRate      DECIMAL(3,2) NULL,           -- andel af lektionen: 0.5 eller 1
+    AbsencePercent   DECIMAL(5,2) NULL,           -- fravær i procent af lektionen: 50 eller 100
     AbsenceTypeId    INT NULL,                    -- NULL = ingen årsag registreret (tæller stadig med)
     CONSTRAINT PK_Attendance PRIMARY KEY (AttendanceId),
     CONSTRAINT FK_Attendance_StudentPerson FOREIGN KEY (Student_PersonId)
@@ -100,11 +100,11 @@ CREATE TABLE dbo.ATTENDANCE (                     -- Fremmøde
         REFERENCES dbo.ABSENCETYPE (AbsenceTypeId),
     CONSTRAINT UQ_Attendance_StudentPerson_Lesson UNIQUE (Student_PersonId, LessonId),
     CONSTRAINT CK_Attendance_StatusValue CHECK (Status IN ('Present', 'Absent')),
-    CONSTRAINT CK_Attendance_AbsenceRate CHECK (AbsenceRate IN (0.5, 1.0)),
-    -- Til stede: hverken AbsenceRate eller AbsenceTypeId. Fraværende: AbsenceRate skal udfyldes.
+    CONSTRAINT CK_Attendance_AbsencePercent CHECK (AbsencePercent IN (50, 100)),
+    -- Til stede: hverken AbsencePercent eller AbsenceTypeId. Fraværende: AbsencePercent skal udfyldes.
     CONSTRAINT CK_Attendance_Status CHECK (
-        (Status = 'Present' AND AbsenceRate IS NULL AND AbsenceTypeId IS NULL)
-     OR (Status = 'Absent'  AND AbsenceRate IS NOT NULL)
+        (Status = 'Present' AND AbsencePercent IS NULL AND AbsenceTypeId IS NULL)
+     OR (Status = 'Absent'  AND AbsencePercent IS NOT NULL)
     )
 );
 
@@ -225,12 +225,12 @@ Marked AS (
            END AS IsAbsent
     FROM Registrations
 )
-INSERT INTO dbo.ATTENDANCE (Student_PersonId, LessonId, Status, AbsenceRate, AbsenceTypeId)
+INSERT INTO dbo.ATTENDANCE (Student_PersonId, LessonId, Status, AbsencePercent, AbsenceTypeId)
 SELECT Student_PersonId, LessonId,
        CASE WHEN IsAbsent = 1 THEN 'Absent' ELSE 'Present' END,
        CASE WHEN IsAbsent = 0 THEN NULL
-            WHEN Kind % 4 = 0 THEN 0.5          -- en fjerdedel af fraværet er en halv lektion
-            ELSE 1.0 END,
+            WHEN Kind % 4 = 0 THEN 50           -- en fjerdedel af fraværet er en halv lektion
+            ELSE 100 END,
        CASE WHEN IsAbsent = 0 THEN NULL
             WHEN Kind < 60 THEN 1              -- Sygdom
             WHEN Kind < 80 THEN 2              -- Private forhold
@@ -242,8 +242,9 @@ GO
 -- Hurtig kontrol: fravær pr. elev, sorteret efter det danske alfabet
 SELECT sp.LastName + N', ' + sp.FirstName AS Student,
        COUNT(*) AS Lessons,
-       SUM(CASE WHEN a.Status = 'Absent' AND ISNULL(t.Included, 1) = 1
-                THEN a.AbsenceRate ELSE 0 END) AS AbsentLessons
+       -- Divideres med 100, så 50 procent tæller som en halv lektion
+       CAST(SUM(CASE WHEN a.Status = 'Absent' AND ISNULL(t.Included, 1) = 1
+                     THEN a.AbsencePercent ELSE 0 END) / 100 AS DECIMAL(6,2)) AS AbsentLessons
 FROM dbo.ATTENDANCE a
 JOIN dbo.STUDENT_PERSON sp ON sp.Student_PersonId = a.Student_PersonId
 LEFT JOIN dbo.ABSENCETYPE t ON t.AbsenceTypeId = a.AbsenceTypeId

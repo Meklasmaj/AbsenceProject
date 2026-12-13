@@ -134,3 +134,128 @@ BEGIN
     END CATCH
 END
 GO
+
+---------------------------------------------------------------------------
+-- Fremmøde: view
+---------------------------------------------------------------------------
+
+-- Fremmøde sammen med elev, klasse, lektion, hold og fraværstype.
+-- LEFT JOIN på ABSENCETYPE, fordi AbsenceTypeId kan være NULL. Med INNER JOIN ville de rækker mangle
+CREATE OR ALTER VIEW dbo.vAttendance
+AS
+SELECT a.AttendanceId, a.Status, a.AbsencePercent,
+       s.StudentId, s.FirstName, s.LastName, s.SchoolClassId, s.ClassName, s.ClassYear,
+       l.LessonId, l.Date, l.StartTime, l.EndTime, l.LessonNumber,
+       t.TeamId, t.Name AS TeamName, t.Year AS TeamYear,
+       ty.AbsenceTypeId, ty.Name AS AbsenceTypeName, ty.Included
+FROM dbo.ATTENDANCE a
+JOIN dbo.vStudent s ON s.StudentId = a.Student_PersonId
+JOIN dbo.LESSON l ON l.LessonId = a.LessonId
+JOIN dbo.TEAM t ON t.TeamId = l.TeamId
+LEFT JOIN dbo.ABSENCETYPE ty ON ty.AbsenceTypeId = a.AbsenceTypeId;
+GO
+
+---------------------------------------------------------------------------
+-- Fremmøde: læsning
+---------------------------------------------------------------------------
+
+CREATE OR ALTER PROCEDURE dbo.usp_Attendance_GetAll
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT AttendanceId, Status, AbsencePercent,
+           StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear,
+           LessonId, Date, StartTime, EndTime, LessonNumber,
+           TeamId, TeamName, TeamYear,
+           AbsenceTypeId, AbsenceTypeName, Included
+    FROM dbo.vAttendance
+    ORDER BY Date, LessonNumber, LastName, FirstName;
+END
+GO
+
+-- Returnerer ingen rækker, hvis fremmødet ikke findes
+CREATE OR ALTER PROCEDURE dbo.usp_Attendance_GetById
+    @AttendanceId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT AttendanceId, Status, AbsencePercent,
+           StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear,
+           LessonId, Date, StartTime, EndTime, LessonNumber,
+           TeamId, TeamName, TeamYear,
+           AbsenceTypeId, AbsenceTypeName, Included
+    FROM dbo.vAttendance
+    WHERE AttendanceId = @AttendanceId;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_Attendance_GetByStudentId
+    @StudentId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT AttendanceId, Status, AbsencePercent,
+           StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear,
+           LessonId, Date, StartTime, EndTime, LessonNumber,
+           TeamId, TeamName, TeamYear,
+           AbsenceTypeId, AbsenceTypeName, Included
+    FROM dbo.vAttendance
+    WHERE StudentId = @StudentId
+    ORDER BY Date, LessonNumber;
+END
+GO
+
+---------------------------------------------------------------------------
+-- Fremmøde: ændringer
+---------------------------------------------------------------------------
+
+CREATE OR ALTER PROCEDURE dbo.usp_Attendance_Add
+    @StudentId      INT,
+    @LessonId       INT,
+    @Status         NVARCHAR(20),
+    @AbsencePercent DECIMAL(5,2),
+    @AbsenceTypeId  INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.ATTENDANCE (Student_PersonId, LessonId, Status, AbsencePercent, AbsenceTypeId)
+    VALUES (@StudentId, @LessonId, @Status, @AbsencePercent, @AbsenceTypeId);
+END
+GO
+
+-- Elev og lektion kan ikke ændres, fordi de afgør, hvilket fremmøde rækken handler om
+CREATE OR ALTER PROCEDURE dbo.usp_Attendance_Update
+    @AttendanceId   INT,
+    @Status         NVARCHAR(20),
+    @AbsencePercent DECIMAL(5,2),
+    @AbsenceTypeId  INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.ATTENDANCE
+    SET Status = @Status, AbsencePercent = @AbsencePercent, AbsenceTypeId = @AbsenceTypeId
+    WHERE AttendanceId = @AttendanceId;
+
+    IF @@ROWCOUNT = 0
+        THROW 50040, N'Fremmødet findes ikke.', 1;
+END
+GO
+
+-- Ingen transaktion, fordi der kun er én DELETE, og ingen andre tabeller refererer til ATTENDANCE
+CREATE OR ALTER PROCEDURE dbo.usp_Attendance_Remove
+    @AttendanceId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM dbo.ATTENDANCE WHERE AttendanceId = @AttendanceId;
+
+    IF @@ROWCOUNT = 0
+        THROW 50040, N'Fremmødet findes ikke.', 1;
+END
+GO

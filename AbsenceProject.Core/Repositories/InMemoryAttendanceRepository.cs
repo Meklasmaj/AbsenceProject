@@ -1,0 +1,92 @@
+﻿using System.Globalization;
+using AbsenceProject.Core.Interfaces;
+using AbsenceProject.Core.Models;
+
+namespace AbsenceProject.Core.Repositories
+{
+    // Gemmer fremmøde i en liste i stedet for i databasen, fx til unit tests. Data forsvinder, når programmet lukkes
+    public class InMemoryAttendanceRepository : IAttendanceRepository
+    {
+        // Sorterer efter det danske alfabet ligesom databasens collation: Æ, Ø og Å kommer efter Z
+        private static readonly StringComparer DanishComparer = StringComparer.Create(new CultureInfo("da-DK"), ignoreCase: true);
+
+        private readonly List<Attendance> _attendances = new List<Attendance>();
+        private int _nextId = 1; // Svarer til IDENTITY(1,1) i databasen
+
+        public List<Attendance> GetAll()
+        {
+            return _attendances
+                .OrderBy(a => a.Lesson.Date)
+                .ThenBy(a => a.Lesson.LessonNumber)
+                .ThenBy(a => a.Student.LastName, DanishComparer)
+                .ThenBy(a => a.Student.FirstName, DanishComparer)
+                .ToList();
+        }
+
+        // Returnerer null, hvis fremmødet ikke findes
+        public Attendance? GetById(int id)
+        {
+            return _attendances.FirstOrDefault(a => a.AttendanceId == id);
+        }
+
+        // Alt fremmøde for én elev, sorteret efter dato og lektion. Tom liste, hvis eleven ikke findes
+        public List<Attendance> GetByStudentId(int studentId)
+        {
+            return _attendances
+                .Where(a => a.Student.StudentId == studentId)
+                .OrderBy(a => a.Lesson.Date)
+                .ThenBy(a => a.Lesson.LessonNumber)
+                .ToList();
+        }
+
+        // AttendanceId kan ikke ændres på et Attendance objekt, så der oprettes et nyt med det tildelte id
+        public void Add(Attendance attendance)
+        {
+            CheckAbsence(attendance);
+
+            // Svarer til UNIQUE (Student_PersonId, LessonId) i databasen
+            if (_attendances.Any(a => a.Student.StudentId == attendance.Student.StudentId
+                                   && a.Lesson.LessonId == attendance.Lesson.LessonId))
+                throw new InvalidOperationException("Eleven har allerede fremmøde for lektionen.");
+
+            _attendances.Add(new Attendance(_nextId, attendance.Student, attendance.Lesson,
+                attendance.Status, attendance.AbsencePercent, attendance.AbsenceType));
+            _nextId++;
+        }
+
+        // Retter status, fravær og fraværstype. Elev og lektion kan ikke ændres
+        public void Update(Attendance attendance)
+        {
+            CheckAbsence(attendance);
+
+            var existing = GetById(attendance.AttendanceId);
+            if (existing == null)
+                throw new KeyNotFoundException("Fremmødet findes ikke.");
+
+            existing.Status = attendance.Status;
+            existing.AbsencePercent = attendance.AbsencePercent;
+            existing.AbsenceType = attendance.AbsenceType;
+        }
+
+        public void Remove(int id)
+        {
+            var existing = GetById(id);
+            if (existing == null)
+                throw new KeyNotFoundException("Fremmødet findes ikke.");
+
+            _attendances.Remove(existing);
+        }
+
+        // Fælles for Add og Update. Svarer til CHECK-constraints på ATTENDANCE i databasen
+        private static void CheckAbsence(Attendance attendance)
+        {
+            if (attendance.Status == AttendanceStatus.Present
+                && (attendance.AbsencePercent != null || attendance.AbsenceType != null))
+                throw new ArgumentException("En elev, der er til stede, kan ikke have fravær eller fraværstype.", nameof(attendance));
+
+            if (attendance.Status == AttendanceStatus.Absent
+                && attendance.AbsencePercent != 50 && attendance.AbsencePercent != 100)
+                throw new ArgumentException("Fravær skal være 50 eller 100 procent.", nameof(attendance));
+        }
+    }
+}

@@ -16,6 +16,10 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        /* Oprettelse af InMemory-repos:
+        var attendances = new InMemoryAttendanceRepository();
+        var students = new InMemoryStudentRepository(attendances); */
         
         // Creating new Window
         var mainWindow = new MainWindow()
