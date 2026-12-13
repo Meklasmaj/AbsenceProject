@@ -24,4 +24,17 @@
       </None>
     </ItemGroup>
 
+    <ItemGroup>
+      <None Remove="Assets\AppearanceGrid.png" />
+      <Resource Include="Assets\AppearanceGrid.png" />
+      <None Remove="Assets\Document.png" />
+      <Resource Include="Assets\Document.png" />
+      <None Remove="Assets\Home.png" />
+      <Resource Include="Assets\Home.png" />
+      <None Remove="Assets\NotificationAlert.png" />
+      <Resource Include="Assets\NotificationAlert.png" />
+      <None Remove="Assets\User.png" />
+      <Resource Include="Assets\User.png" />
+    </ItemGroup>
+
 </Project>
