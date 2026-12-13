@@ -12,4 +12,25 @@ public abstract class ViewModelBase : INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(Name));
     }
+    
+    private static Dictionary<string, string> _colors = new Dictionary<string, string>() 
+        {
+            {"BackgroundColor", "#ff0000"},
+            {"PrimaryText", "#ffffff"},
+            {"SecondaryText", "#ffffff"},
+            {"TertiaryText", "#ffffff"},
+            {"BorderColor",""},
+            {"PrimaryColor",""},
+            {"HintColor",""},
+            {"PrimaryRedColor",""},
+            {"PrimaryBlueColor",""},
+            {"PrimaryRedText",""},
+            {"SecondaryRedText",""},
+            {"PrimaryGreenText",""}
+        };
+
+    public static Dictionary<string, string> Colors
+    {
+        get => _colors;
+    }
 }
