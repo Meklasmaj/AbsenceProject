@@ -1,92 +1,13 @@
-﻿using AbsenceProject.Core.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.Data.SqlClient;
+﻿using System.Data;
 using AbsenceProject.Core.Interfaces;
+using AbsenceProject.Core.Models;
+using Microsoft.Data.SqlClient;
 
 namespace AbsenceProject.Core.Repositories
 {
     public class DatabaseStudentRepository : IStudentRepository
     {
         private readonly string _connectionString;
-
-        public void Add(Student student)
-        {
-            if (student.SchoolClass == null)
-                throw new ArgumentException("En elev skal tilhøre en klasse", nameof(student));
-
-            string query = "INSERT INTO STUDENT_PERSON (FirstName, LastName, SchoolClassId) " +
-                           "VALUES (@FirstName, @LastName, @SchoolClassId)";
-
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                SqlCommand command = new SqlCommand(query, connection);
-                command.Parameters.AddWithValue("@FirstName", student.FirstName);
-                command.Parameters.AddWithValue("@LastName", student.LastName);
-                command.Parameters.AddWithValue("@SchoolClassId", student.SchoolClass.SchoolClassId);
-                connection.Open();
-                command.ExecuteNonQuery();
-            }
-        }
-
-        public void Update(Student student)
-        {
-            if (student.SchoolClass == null)
-                throw new ArgumentException("En elev skal tilhøre en klasse", nameof(student));
-
-            string query = "UPDATE STUDENT_PERSON " +
-                           "SET FirstName = @FirstName, LastName = @LastName, SchoolClassId = @SchoolClassId " +
-                           "WHERE Student_PersonId = @StudentId";
-
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                SqlCommand command = new SqlCommand(query, connection);
-                command.Parameters.AddWithValue("@FirstName", student.FirstName);
-                command.Parameters.AddWithValue("@LastName", student.LastName);
-                command.Parameters.AddWithValue("@SchoolClassId", student.SchoolClass.SchoolClassId);
-                command.Parameters.AddWithValue("@StudentId", student.StudentId);
-                connection.Open();
-                command.ExecuteNonQuery();
-            }
-        }
-
-        public void Remove(int id)
-        {
-            // Først slettes de rækker I ATTENDANCE og STUDENT_PERSON_TEAM der refererer til eleven
-            // Ellers vil ON DELETE NO ACTION afvise sletningen.
-            string query = "DELETE FROM ATTENDANCE WHERE Student_PersonId = @StudentId; " +
-                           "DELETE FROM STUDENT_PERSON_TEAM WHERE Student_PersonId = @StudentId; " +
-                           "DELETE FROM STUDENT_PERSON WHERE Student_PersonId = @StudentId;";
-
-            using (SqlConnection connection = new SqlConnection(_connectionString))
-            {
-                connection.Open();
-                SqlTransaction transaction = connection.BeginTransaction();
-
-                try
-                {
-                    SqlCommand command = new SqlCommand(query, connection, transaction); //query bestående af 3 DELETE statements behandles som en transaction
-                    command.Parameters.AddWithValue("@StudentId", id);
-                    command.ExecuteNonQuery(); // command udføres, men er ikke permanent og kan kun ses af den udførende
-
-                    transaction.Commit(); // Transaktionen er permanent og kan ses af andre.
-                }
-                catch
-                {
-                    transaction.Rollback(); // Hvis command.ExecuteNonQuery() fejler, rulles alle ændringer tilbage
-                    throw;
-                }
-            }
-        }
-
-
-        // Fælles start på query for metoderne GetAll, GetById, GetByClassName: Student joined med SchoolClass (INNER JOIN)
-        private const string SelectStudents = @"
-        SELECT s.Student_PersonId AS StudentId, s.FirstName, s.LastName,
-               c.SchoolClassId, c.Name AS ClassName, c.ClassYear
-        FROM STUDENT_PERSON s
-        JOIN SCHOOLCLASS c ON c.SchoolClassId = s.SchoolClassId";
 
         public DatabaseStudentRepository(string connectionString)
         {
@@ -96,54 +17,93 @@ namespace AbsenceProject.Core.Repositories
         public List<Student> GetAll()
         {
             using var connection = new SqlConnection(_connectionString); // using: Dispose() kaldes når var ikke er i scope længere.
+            using var command = CreateProcedure("dbo.usp_Student_GetAll", connection);
+
             connection.Open();
-
-            using var command = new SqlCommand(
-                SelectStudents + " ORDER BY s.LastName, s.FirstName",
-                connection);
-
             return ReadStudents(command);
         }
 
+        // Returnerer null, hvis eleven ikke findes
         public Student? GetById(int id)
         {
             using var connection = new SqlConnection(_connectionString);
+            using var command = CreateProcedure("dbo.usp_Student_GetById", connection);
+            command.Parameters.Add("@StudentId", SqlDbType.Int).Value = id; // SQL behandler Id som parameter. Evt. forsøg på SQL-injection forhindres
+
             connection.Open();
-
-            using var command = new SqlCommand(
-                SelectStudents + " WHERE s.Student_PersonId = @StudentId",
-                connection);
-            command.Parameters.AddWithValue("@StudentId", id); // SQL behandler Id som parameter. Evt. forsøg på SQL-injection forhindres
-
             return ReadStudents(command).FirstOrDefault();
         }
 
         public List<Student> GetByClassName(string className)
         {
             using var connection = new SqlConnection(_connectionString);
+            using var command = CreateProcedure("dbo.usp_Student_GetByClassName", connection);
+            command.Parameters.Add("@ClassName", SqlDbType.NVarChar, 10).Value = className; // Type og længde svarer til parameteren i proceduren
+
             connection.Open();
-
-            using var command = new SqlCommand(
-                SelectStudents + " WHERE c.Name = @ClassName ORDER BY s.LastName, s.FirstName",
-                connection);
-            command.Parameters.AddWithValue("@ClassName", className);
-
             return ReadStudents(command);
         }
 
         public List<Student> SearchByName(string searchText)
         {
             using var connection = new SqlConnection(_connectionString);
+            using var command = CreateProcedure("dbo.usp_Student_SearchByName", connection);
+            command.Parameters.Add("@SearchText", SqlDbType.NVarChar, 101).Value = searchText; // % wildcard til LIKE tilføjes i proceduren
+
             connection.Open();
-
-            using var command = new SqlCommand(
-                SelectStudents + @"
-            WHERE s.FirstName + ' ' + s.LastName LIKE @Search
-            ORDER BY s.FirstName, s.LastName",
-                connection);
-            command.Parameters.AddWithValue("@Search", "%" + searchText + "%"); // % wildcard til LIKE
-
             return ReadStudents(command);
+        }
+
+        // Add og Update er beregnet til importen fra Lectio
+        public void Add(Student student)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = CreateProcedure("dbo.usp_Student_Add", connection);
+            AddStudentParameters(command, student);
+
+            connection.Open();
+            command.ExecuteNonQuery();
+        }
+
+        // Proceduren kaster SqlException nr. 50020, hvis eleven ikke findes
+        public void Update(Student student)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = CreateProcedure("dbo.usp_Student_Update", connection);
+            command.Parameters.Add("@StudentId", SqlDbType.Int).Value = student.StudentId;
+            AddStudentParameters(command, student);
+
+            connection.Open();
+            command.ExecuteNonQuery();
+        }
+
+        // Sletter også elevens fremmøde og holdtilknytninger. Transaktionen ligger i proceduren,
+        // så der skal ikke bruges BeginTransaction, Commit og Rollback her
+        public void Remove(int id)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = CreateProcedure("dbo.usp_Student_Remove", connection);
+            command.Parameters.Add("@StudentId", SqlDbType.Int).Value = id;
+
+            connection.Open();
+            command.ExecuteNonQuery();
+        }
+
+        // Fælles for alle metoder: CommandType fortæller, at teksten er navnet på en stored procedure og ikke en query
+        private static SqlCommand CreateProcedure(string name, SqlConnection connection)
+        {
+            return new SqlCommand(name, connection) { CommandType = CommandType.StoredProcedure };
+        }
+
+        // Fælles for Add og Update
+        private static void AddStudentParameters(SqlCommand command, Student student)
+        {
+            if (student.SchoolClass == null)
+                throw new ArgumentException("En elev skal tilhøre en klasse", nameof(student));
+
+            command.Parameters.Add("@FirstName", SqlDbType.NVarChar, 50).Value = student.FirstName;
+            command.Parameters.Add("@LastName", SqlDbType.NVarChar, 50).Value = student.LastName;
+            command.Parameters.Add("@SchoolClassId", SqlDbType.Int).Value = student.SchoolClass.SchoolClassId;
         }
 
         private static List<Student> ReadStudents(SqlCommand command)     // Indlæs Student attributter fra DB til C# objekter
@@ -151,13 +111,13 @@ namespace AbsenceProject.Core.Repositories
             var students = new List<Student>();
 
             using var reader = command.ExecuteReader();
-            while (reader.Read()) // Så længe der er rækker i queryen
+            while (reader.Read()) // Så længe der er rækker i resultatet
             {
                 var schoolClass = new SchoolClass( // Nyt SchoolClass objekt
-                schoolClassId: reader.GetInt32(reader.GetOrdinal("SchoolClassId")), // Indlæs rækkens værdi for den angivne kolonne
-                name: reader.GetString(reader.GetOrdinal("ClassName")),
-                startYear: reader.GetInt32(reader.GetOrdinal("ClassYear")));
-
+                    schoolClassId: reader.GetInt32(reader.GetOrdinal("SchoolClassId")), // Indlæs rækkens værdi for den angivne kolonne
+                    name: reader.GetString(reader.GetOrdinal("ClassName")),
+                    startYear: reader.GetInt32(reader.GetOrdinal("ClassYear")),
+                    educationId: 0); // Databasen har endnu ikke EducationId, så 0 betyder "ukendt"
 
                 var student = new Student( // Nyt Student objekt med tilhørende SchoolClass
                     firstName: reader.GetString(reader.GetOrdinal("FirstName")),
@@ -165,7 +125,6 @@ namespace AbsenceProject.Core.Repositories
                     studentId: reader.GetInt32(reader.GetOrdinal("StudentId")),
                     schoolClass: schoolClass);
                 students.Add(student); // Tilføj student objekt til listen
-                
             }
 
             return students; // Returner fundne students
