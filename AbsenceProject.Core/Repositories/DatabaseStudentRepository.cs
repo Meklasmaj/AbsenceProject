@@ -8,10 +8,14 @@ namespace AbsenceProject.Core.Repositories
     public class DatabaseStudentRepository : IStudentRepository
     {
         private readonly string _connectionString;
+        private List<Education> _educations;
 
+        // TO-DO Below line is for when education repo is setup, needed for fetching educations used in Student
+        //public DatabaseStudentRepository(string connectionString, IEducationRepository educationRepository)
         public DatabaseStudentRepository(string connectionString)
         {
             _connectionString = connectionString;
+            //_educations = educationRepository.GetAll()
         }
 
         public List<Student> GetAll()
@@ -117,8 +121,11 @@ namespace AbsenceProject.Core.Repositories
                     schoolClassId: reader.GetInt32(reader.GetOrdinal("SchoolClassId")), // Indlæs rækkens værdi for den angivne kolonne
                     name: reader.GetString(reader.GetOrdinal("ClassName")),
                     startYear: reader.GetInt32(reader.GetOrdinal("ClassYear")),
-                    educationId: 0); // Databasen har endnu ikke EducationId, så 0 betyder "ukendt"
-
+                    education: new Education(0, "", new DateOnly(2026,12,13), new DateOnly(2026,12,13))); // Databasen har endnu ikke Education, så null betyder "ukendt"
+                    //education: _educations.FirstOrDefault(e => e.EducationId == SQLEDUCATIONID)
+                    // TO-DO Above is new line for when education repository is made, switch SQLEDUCATIONID when used.
+                
+                
                 var student = new Student( // Nyt Student objekt med tilhørende SchoolClass
                     firstName: reader.GetString(reader.GetOrdinal("FirstName")),
                     lastName: reader.GetString(reader.GetOrdinal("LastName")),
