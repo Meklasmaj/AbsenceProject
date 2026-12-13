@@ -6,5 +6,13 @@
         xmlns:local="clr-namespace:AbsenceProject.UI"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        
+        <ContentControl Grid.Column="0" Content="{Binding NavBar}" />
+        <ContentControl Grid.Column="1" Content="{Binding CurrentViewModel}" />
+    </Grid>
 </Window>

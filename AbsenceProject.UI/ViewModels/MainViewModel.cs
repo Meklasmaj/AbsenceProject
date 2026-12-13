@@ -15,9 +15,21 @@ public class MainViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
+    
+    private NavigationBarViewModel _navBar;
+    public NavigationBarViewModel NavBar
+    {
+        get => _navBar;
+        set
+        {
+            _navBar = value;
+            OnPropertyChanged();
+        }
+    }
 
     public MainViewModel()
     {
         //CurrentViewModel = new VIEWMODEL();
+        NavBar = new NavigationBarViewModel();
     }
 }

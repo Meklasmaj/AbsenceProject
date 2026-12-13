@@ -10,7 +10,7 @@ namespace AbsenceProject.Core.Models
         private readonly int _schoolClassId;
         private string _name = string.Empty;
         private int _startYear;
-        private readonly int _educationId;
+        private readonly Education _education;
 
 
         // Properties til at få adgang til at hente SchoolClassId, Name, StartYear
@@ -39,13 +39,13 @@ namespace AbsenceProject.Core.Models
                 _startYear = value;
             }
         }
-        public int EducationId => _educationId;
+        public Education Education => _education;
 
         // Constructor til at initialisere en SchoolClass med et schoolClassId, name og year
-        public SchoolClass(int schoolClassId, string name, int startYear, int educationId)
+        public SchoolClass(int schoolClassId, string name, int startYear, Education education)
         {
             _schoolClassId = schoolClassId;
-            _educationId = educationId;
+            _education = education;
             Name = name;
             StartYear = startYear;
         }                

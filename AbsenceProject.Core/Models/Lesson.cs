@@ -7,7 +7,7 @@ namespace AbsenceProject.Core.Models
         // Private variabler til at holde styr på LessonId, TeamId, Date, StartTime, EndTime og LessonNumber
         private const double LessonLength = 1.5; // Lesson length in hours
         private readonly int _lessonId;
-        private readonly int _teamId;
+        private readonly Team _team;
         private DateOnly _date;
         private TimeOnly _startTime;
         private TimeOnly _endTime;
@@ -15,7 +15,7 @@ namespace AbsenceProject.Core.Models
 
         // Properties til at få adgang til variablerne
         public int LessonId => _lessonId;
-        public int TeamId => _teamId;
+        public Team Team => _team;
         public DateOnly Date
         {
             get => _date;
@@ -48,10 +48,10 @@ namespace AbsenceProject.Core.Models
         }
 
         // Constructor til at initialisere en Lesson
-        public Lesson(int lessonId, int teamId, DateOnly date, TimeOnly startTime, TimeOnly endTime, int lessonNumber)
+        public Lesson(int lessonId, Team team, DateOnly date, TimeOnly startTime, TimeOnly endTime, int lessonNumber)
         {
             _lessonId = lessonId;
-            _teamId = teamId;
+            _team = team;
             Date = date;
             StartTime = startTime;
             EndTime = endTime;
