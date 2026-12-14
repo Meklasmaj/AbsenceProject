@@ -1,5 +1,8 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.10.12224.181 stable
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AbsenceProject.Core", "AbsenceProject.Core\AbsenceProject.Core.csproj", "{760F8629-047B-4668-810A-D6652C94B75F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AbsenceProject.UI", "AbsenceProject.UI\AbsenceProject.UI.csproj", "{27900D8F-68C6-4FFB-9A0A-A040E019BED8}"
@@ -24,5 +27,11 @@ Global
 		{AE8BBED7-731E-4438-B746-54994B7968A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AE8BBED7-731E-4438-B746-54994B7968A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AE8BBED7-731E-4438-B746-54994B7968A3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {157E738B-8396-4431-A738-F78253CF4ED1}
 	EndGlobalSection
 EndGlobal
