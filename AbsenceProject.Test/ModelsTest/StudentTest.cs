@@ -36,17 +36,16 @@ namespace AbsenceProject.Test.ModelsTest
             int studentId = 5;
 
             Education stx = new Education(1, "STX", new DateOnly(2026, 1, 1), new DateOnly(2028, 1, 1));
-            SchoolClass danskA = new SchoolClass(1, "Dansk A", 2026, stx);
-
+            SchoolClass schoolClass = new SchoolClass(1, "1.a", 2026, stx);
 
             //Act
-            Student student = new Student(firstName, lastName, studentId, danskA);
+            Student student = new Student(firstName, lastName, studentId, schoolClass);
 
             //Assert
             Assert.AreEqual(firstName, student.FirstName);
             Assert.AreEqual(lastName, student.LastName);
             Assert.AreEqual(studentId, student.StudentId);
-            Assert.AreEqual(danskA, student.SchoolClass);
+            Assert.AreEqual(schoolClass, student.SchoolClass);
         }
     }
 }
