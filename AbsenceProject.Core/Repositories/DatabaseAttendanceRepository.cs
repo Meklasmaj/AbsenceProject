@@ -48,8 +48,6 @@ namespace AbsenceProject.Core.Repositories
             return ReadAttendances(command);
         }
 
-        // SqlException nr. 2627: eleven har allerede fremmøde for lektionen
-        // SqlException nr. 547: eleven, lektionen eller fraværstypen findes ikke, eller status og fravær passer ikke sammen
         public void Add(Attendance attendance)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -64,7 +62,6 @@ namespace AbsenceProject.Core.Repositories
         }
 
         // Retter status, fravær og fraværstype. Elev og lektion kan ikke ændres
-        // Proceduren kaster SqlException nr. 50040, hvis fremmødet ikke findes
         public void Update(Attendance attendance)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -77,7 +74,6 @@ namespace AbsenceProject.Core.Repositories
             command.ExecuteNonQuery();
         }
 
-        // Proceduren kaster SqlException nr. 50040, hvis fremmødet ikke findes
         public void Remove(int id)
         {
             using var connection = new SqlConnection(_connectionString);
@@ -105,7 +101,7 @@ namespace AbsenceProject.Core.Repositories
             while (reader.Read()) // Så længe der er rækker i resultatet
             {
                 var schoolClass = new SchoolClass( // Nyt SchoolClass objekt
-                    schoolClassId: reader.GetInt32(reader.GetOrdinal("SchoolClassId")), // Indlæs rækkens værdi for den angivne kolonne
+                    schoolClassId: reader.GetInt32(reader.GetOrdinal("SchoolClassId")), // Indlæs rækkens værdi for den angivne kolonne. GetOrdinal er nummeret på kolonnen i command's SELECT sætning. 
                     name: reader.GetString(reader.GetOrdinal("ClassName")),
                     startYear: reader.GetInt32(reader.GetOrdinal("ClassYear")),
                     education: new Education(0, "", new DateOnly(2026, 12, 13), new DateOnly(2026, 12, 13))); // Databasen har endnu ikke Education. Samme midlertidige værdi som i DatabaseStudentRepository

@@ -1,19 +1,20 @@
-﻿-- Opretter FravaerDB med tabeller, constraints og opdigtede testdata.
+﻿-- Opretter AbsenceDB med tabeller, constraints og opdigtede testdata.
 
 ---------------------------------------------------------------------------
 -- Database med dansk collation
 ---------------------------------------------------------------------------
 
+-- Opret database hvis den ikke findes i forvejen.
 -- Danish_Norwegian_CI_AS sorterer tekst efter det danske alfabet: Æ, Ø og Å kommer efter Z, og "Aa"
 -- sorteres som "Å". CI = skelner ikke mellem store og små bogstaver, AS = skelner mellem accenter (fx "e" og "é").
-IF DB_ID('FravaerDB') IS NULL
-    CREATE DATABASE FravaerDB COLLATE Danish_Norwegian_CI_AS;
+IF DB_ID('AbsenceDB') IS NULL
+    CREATE DATABASE AbsenceDB COLLATE Danish_Norwegian_CI_AS;
 GO
 
-USE FravaerDB;
+USE AbsenceDB;
 GO
 
--- Slettes i omvendt rækkefølge af fremmednøglerne
+-- Slet evt. eksisterende tabeller i databasen for at starte på en frisk. Slettes i omvendt rækkefølge af fremmednøglerne
 DROP TABLE IF EXISTS dbo.ATTENDANCE;
 DROP TABLE IF EXISTS dbo.ABSENCETYPE;
 DROP TABLE IF EXISTS dbo.LESSON;
@@ -48,7 +49,7 @@ CREATE TABLE dbo.STUDENT_PERSON (                 -- Elev (Person)
 
 CREATE TABLE dbo.TEAM (                           -- Hold
     TeamId           INT IDENTITY(1,1) NOT NULL,
-    Name             NVARCHAR(50) NOT NULL,       -- fx "1.a Matematik"
+    Name             NVARCHAR(50) NOT NULL,       -- fx "Dansk A"
     Year             INT NOT NULL,
     CONSTRAINT PK_Team PRIMARY KEY (TeamId),
     CONSTRAINT UQ_Team_Name_Year UNIQUE (Name, Year)
@@ -110,7 +111,7 @@ CREATE TABLE dbo.ATTENDANCE (                     -- Fremmøde
 
 -- Fremmednøgler får ikke automatisk et indeks. Student_PersonId er dækket af UNIQUE-constrainten
 -- (den er første kolonne). LessonId er nummer to og får derfor sit eget indeks. Bruges til fravær pr.
--- hold/klasse og til kontrol af fremmednøglen, når en lektion slettes.
+-- hold, fremmøde for én lektion og til kontrol af fremmednøglen, når en lektion slettes.
 CREATE INDEX IX_Attendance_LessonId ON dbo.ATTENDANCE (LessonId);
 GO
 
@@ -122,7 +123,7 @@ GO
 ---------------------------------------------------------------------------
 
 INSERT INTO dbo.SCHOOLCLASS (Name, ClassYear) VALUES
-(N'1.a', 2026), (N'2.b', 2025), (N'3.c', 2024);
+(N'1.a', 2026), (N'1.b', 2026), (N'1.c', 2026);
 
 INSERT INTO dbo.STUDENT_PERSON (FirstName, LastName, SchoolClassId) VALUES
 (N'Anna',    N'Jensen',      1),
@@ -143,111 +144,136 @@ INSERT INTO dbo.ABSENCETYPE (Name, Included) VALUES
 (N'Private forhold',          1),
 (N'Skolerelateret aktivitet', 0);
 
--- Ét hold pr. klasse pr. fag, fx "1.a Dansk"
-INSERT INTO dbo.TEAM (Name, Year)
-SELECT c.Name + N' ' + s.Subject, 2026
-FROM dbo.SCHOOLCLASS c
-CROSS JOIN (VALUES (1, N'Dansk'), (2, N'Matematik'), (3, N'Engelsk'), (4, N'Historie')) AS s(SubjectNo, Subject)
-ORDER BY c.SchoolClassId, s.SubjectNo;
+-- Fire fag med tre hold hver. TeamId bliver 1-12 i samme rækkefølge som her
+INSERT INTO dbo.TEAM (Name, Year) VALUES
+(N'Dansk A',     2026), (N'Dansk B',     2026), (N'Dansk C',     2026),   -- TeamId 1, 2, 3
+(N'Matematik A', 2026), (N'Matematik B', 2026), (N'Matematik C', 2026),   -- TeamId 4, 5, 6
+(N'Engelsk A',   2026), (N'Engelsk B',   2026), (N'Engelsk C',   2026),   -- TeamId 7, 8, 9
+(N'Historie A',  2026), (N'Historie B',  2026), (N'Historie C',  2026);   -- TeamId 10, 11, 12
 
--- Hver elev går på alle fire hold i sin klasse
-INSERT INTO dbo.STUDENT_PERSON_TEAM (Student_PersonId, TeamId)
-SELECT sp.Student_PersonId, t.TeamId
-FROM dbo.STUDENT_PERSON sp
-JOIN dbo.SCHOOLCLASS c ON c.SchoolClassId = sp.SchoolClassId
-JOIN dbo.TEAM t ON t.Name LIKE c.Name + N' %';
+-- Hver elev går på ét hold i hvert fag. Elever fra samme klasse kan gå på forskellige hold, fx Dansk A og Dansk B.
+-- Rækkefølge på hver linje: dansk, matematik, engelsk, historie
+INSERT INTO dbo.STUDENT_PERSON_TEAM (Student_PersonId, TeamId) VALUES
+(1, 1), (1, 4), (1, 8), (1, 12),       -- Anna: A, A, B, C
+(2, 1), (2, 5), (2, 9), (2, 10),       -- Mads: A, B, C, A
+(3, 2), (3, 6), (3, 7), (3, 11),       -- Sofie: B, C, A, B
+(4, 3), (4, 5), (4, 7), (4, 11),       -- Oliver: C, B, A, B
+(5, 1), (5, 6), (5, 8), (5, 10),       -- Emma: A, C, B, A
+(6, 2), (6, 4), (6, 9), (6, 10),       -- Lucas: B, A, C, A
+(7, 2), (7, 5), (7, 7), (7, 12),       -- Freja: B, B, A, C
+(8, 3), (8, 4), (8, 8), (8, 11),       -- Noah: C, A, B, B
+(9, 1), (9, 5), (9, 9), (9, 12),       -- Ida: A, B, C, C
+(10, 2), (10, 6), (10, 7), (10, 11),   -- William: B, C, A, B
+(11, 3), (11, 4), (11, 8), (11, 10),   -- Clara: C, A, B, A
+(12, 3), (12, 6), (12, 9), (12, 12);   -- Victor: C, C, C, C
 GO
 
 ---------------------------------------------------------------------------
--- Genererede lektioner: 4 lektioner hver hverdag fra 17. august til 20. november 2026
+-- Lektioner: 4 lektioner hver hverdag i fire uger, fra 17. august til 11. september 2026
 ---------------------------------------------------------------------------
 
-WITH Days AS (
-    SELECT TOP (96) DATEADD(DAY, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) - 1, CAST('2026-08-17' AS DATE)) AS Date
-    FROM sys.all_objects
-),
-SchoolDays AS (
-    -- 1900-01-01 var en mandag, så 0-4 = mandag-fredag (uafhængigt af serverens sprogindstillinger)
-    SELECT Date, DATEDIFF(DAY, '19000101', Date) % 7 AS Weekday
-    FROM Days
-    WHERE DATEDIFF(DAY, '19000101', Date) % 7 < 5
-),
-Slots AS (
-    SELECT * FROM (VALUES
-        (1, CAST('08:15' AS TIME(0)), CAST('09:45' AS TIME(0))),
-        (2, CAST('10:00' AS TIME(0)), CAST('11:30' AS TIME(0))),
-        (3, CAST('12:00' AS TIME(0)), CAST('13:30' AS TIME(0))),
-        (4, CAST('13:45' AS TIME(0)), CAST('15:15' AS TIME(0)))
-    ) AS s(LessonNumber, StartTime, EndTime)
-),
-ClassTeams AS (
-    -- Nummererer hver klasses fire hold 0-3, så skemaet kan skifte mellem dem
-    SELECT c.SchoolClassId, t.TeamId,
-           ROW_NUMBER() OVER (PARTITION BY c.SchoolClassId ORDER BY t.TeamId) - 1 AS TeamNo
-    FROM dbo.SCHOOLCLASS c
-    JOIN dbo.TEAM t ON t.Name LIKE c.Name + N' %'
-)
+-- Den første uge. Hver linje er ét tidspunkt, hvor A-, B- og C-holdet i samme fag har lektion.
+-- Holdene i et fag ligger samtidig, så en elev aldrig har to lektioner på samme tid, uanset hvilke hold eleven går på
+INSERT INTO dbo.LESSON (TeamId, Date, StartTime, EndTime, LessonNumber) VALUES
+-- Mandag
+(1, '2026-08-17', '08:15', '09:45', 1), (2, '2026-08-17', '08:15', '09:45', 1), (3, '2026-08-17', '08:15', '09:45', 1),
+(4, '2026-08-17', '10:00', '11:30', 2), (5, '2026-08-17', '10:00', '11:30', 2), (6, '2026-08-17', '10:00', '11:30', 2),
+(7, '2026-08-17', '12:00', '13:30', 3), (8, '2026-08-17', '12:00', '13:30', 3), (9, '2026-08-17', '12:00', '13:30', 3),
+(10, '2026-08-17', '13:45', '15:15', 4), (11, '2026-08-17', '13:45', '15:15', 4), (12, '2026-08-17', '13:45', '15:15', 4),
+-- Tirsdag
+(4, '2026-08-18', '08:15', '09:45', 1), (5, '2026-08-18', '08:15', '09:45', 1), (6, '2026-08-18', '08:15', '09:45', 1),
+(7, '2026-08-18', '10:00', '11:30', 2), (8, '2026-08-18', '10:00', '11:30', 2), (9, '2026-08-18', '10:00', '11:30', 2),
+(10, '2026-08-18', '12:00', '13:30', 3), (11, '2026-08-18', '12:00', '13:30', 3), (12, '2026-08-18', '12:00', '13:30', 3),
+(1, '2026-08-18', '13:45', '15:15', 4), (2, '2026-08-18', '13:45', '15:15', 4), (3, '2026-08-18', '13:45', '15:15', 4),
+-- Onsdag
+(7, '2026-08-19', '08:15', '09:45', 1), (8, '2026-08-19', '08:15', '09:45', 1), (9, '2026-08-19', '08:15', '09:45', 1),
+(10, '2026-08-19', '10:00', '11:30', 2), (11, '2026-08-19', '10:00', '11:30', 2), (12, '2026-08-19', '10:00', '11:30', 2),
+(1, '2026-08-19', '12:00', '13:30', 3), (2, '2026-08-19', '12:00', '13:30', 3), (3, '2026-08-19', '12:00', '13:30', 3),
+(4, '2026-08-19', '13:45', '15:15', 4), (5, '2026-08-19', '13:45', '15:15', 4), (6, '2026-08-19', '13:45', '15:15', 4),
+-- Torsdag
+(10, '2026-08-20', '08:15', '09:45', 1), (11, '2026-08-20', '08:15', '09:45', 1), (12, '2026-08-20', '08:15', '09:45', 1),
+(1, '2026-08-20', '10:00', '11:30', 2), (2, '2026-08-20', '10:00', '11:30', 2), (3, '2026-08-20', '10:00', '11:30', 2),
+(4, '2026-08-20', '12:00', '13:30', 3), (5, '2026-08-20', '12:00', '13:30', 3), (6, '2026-08-20', '12:00', '13:30', 3),
+(7, '2026-08-20', '13:45', '15:15', 4), (8, '2026-08-20', '13:45', '15:15', 4), (9, '2026-08-20', '13:45', '15:15', 4),
+-- Fredag
+(1, '2026-08-21', '08:15', '09:45', 1), (2, '2026-08-21', '08:15', '09:45', 1), (3, '2026-08-21', '08:15', '09:45', 1),
+(7, '2026-08-21', '10:00', '11:30', 2), (8, '2026-08-21', '10:00', '11:30', 2), (9, '2026-08-21', '10:00', '11:30', 2),
+(4, '2026-08-21', '12:00', '13:30', 3), (5, '2026-08-21', '12:00', '13:30', 3), (6, '2026-08-21', '12:00', '13:30', 3),
+(10, '2026-08-21', '13:45', '15:15', 4), (11, '2026-08-21', '13:45', '15:15', 4), (12, '2026-08-21', '13:45', '15:15', 4);
+
+-- De næste tre uger har samme skema:
+-- SELECT vælger alle rækker fra den første uge (WHERE Date <= '2026-08-21')
+-- og DATEADD(DAY, 7, Date) lægger 7, 14 og 21 dage til datoerne.
 INSERT INTO dbo.LESSON (TeamId, Date, StartTime, EndTime, LessonNumber)
-SELECT ct.TeamId, d.Date, s.StartTime, s.EndTime, s.LessonNumber
-FROM SchoolDays d
-CROSS JOIN Slots s
-JOIN ClassTeams ct ON ct.TeamNo = (d.Weekday + s.LessonNumber) % 4;
+SELECT TeamId, DATEADD(DAY, 7, Date), StartTime, EndTime, LessonNumber
+FROM dbo.LESSON
+WHERE Date <= '2026-08-21';
+
+INSERT INTO dbo.LESSON (TeamId, Date, StartTime, EndTime, LessonNumber)
+SELECT TeamId, DATEADD(DAY, 14, Date), StartTime, EndTime, LessonNumber
+FROM dbo.LESSON
+WHERE Date <= '2026-08-21';
+
+INSERT INTO dbo.LESSON (TeamId, Date, StartTime, EndTime, LessonNumber)
+SELECT TeamId, DATEADD(DAY, 21, Date), StartTime, EndTime, LessonNumber
+FROM dbo.LESSON
+WHERE Date <= '2026-08-21';
 GO
 
 ---------------------------------------------------------------------------
--- Genereret fremmøde: én række pr. elev pr. lektion på elevens hold
+-- Fremmøde: én række pr. elev pr. lektion på elevens hold
 ---------------------------------------------------------------------------
 
--- Hvor ofte hver elev er fraværende (promille), så statistikken har noget at vise
-DECLARE @Rate TABLE (Student_PersonId INT PRIMARY KEY, AbsencePerMille INT);
-INSERT INTO @Rate VALUES
-(1, 30), (2, 120), (3, 10), (4, 250),
-(5, 50), (6, 80),  (7, 20), (8, 180),
-(9, 40), (10, 60), (11, 5), (12, 100);
+-- Først registreres alle elever som til stede i alle deres lektioner
+INSERT INTO dbo.ATTENDANCE (Student_PersonId, LessonId, Status)
+SELECT spt.Student_PersonId, l.LessonId, 'Present'
+FROM dbo.STUDENT_PERSON_TEAM spt
+JOIN dbo.LESSON l ON l.TeamId = spt.TeamId;
 
-WITH Registrations AS (
-    SELECT spt.Student_PersonId, l.LessonId, l.Date, l.LessonNumber, r.AbsencePerMille,
-           -- To "tilfældige" tal pr. elev og lektion, som er ens ved hver kørsel
-           ABS(CHECKSUM(HASHBYTES('MD5', CONCAT(spt.Student_PersonId, '-', l.LessonId)))) % 1000 AS Roll,
-           ABS(CHECKSUM(HASHBYTES('MD5', CONCAT(l.LessonId, '/', spt.Student_PersonId)))) % 100 AS Kind
-    FROM dbo.STUDENT_PERSON_TEAM spt
-    JOIN dbo.LESSON l ON l.TeamId = spt.TeamId
-    JOIN @Rate r ON r.Student_PersonId = spt.Student_PersonId
-),
-Marked AS (
-    SELECT *,
-           CASE
-               WHEN Roll < AbsencePerMille THEN 1
-               -- Ekstra fravær i første lektion om mandagen
-               WHEN LessonNumber = 1 AND DATEDIFF(DAY, '19000101', Date) % 7 = 0
-                    AND Roll < AbsencePerMille + 80 THEN 1
-               ELSE 0
-           END AS IsAbsent
-    FROM Registrations
-)
-INSERT INTO dbo.ATTENDANCE (Student_PersonId, LessonId, Status, AbsencePercent, AbsenceTypeId)
-SELECT Student_PersonId, LessonId,
-       CASE WHEN IsAbsent = 1 THEN 'Absent' ELSE 'Present' END,
-       CASE WHEN IsAbsent = 0 THEN NULL
-            WHEN Kind % 4 = 0 THEN 50           -- en fjerdedel af fraværet er en halv lektion
-            ELSE 100 END,
-       CASE WHEN IsAbsent = 0 THEN NULL
-            WHEN Kind < 60 THEN 1              -- Sygdom
-            WHEN Kind < 80 THEN 2              -- Private forhold
-            WHEN Kind < 90 THEN 3              -- Skolerelateret aktivitet (tæller ikke med)
-            ELSE NULL END                      -- ingen årsag registreret (tæller med)
-FROM Marked;
-GO
+-- Derefter rettes udvalgte rækker til fravær.
+-- AbsenceTypeId: 1 = Sygdom, 2 = Private forhold, 3 = Skolerelateret aktivitet, NULL = ingen årsag registreret
 
--- Hurtig kontrol: fravær pr. elev, sorteret efter det danske alfabet
-SELECT sp.LastName + N', ' + sp.FirstName AS Student,
-       COUNT(*) AS Lessons,
-       -- Divideres med 100, så 50 procent tæller som en halv lektion
-       CAST(SUM(CASE WHEN a.Status = 'Absent' AND ISNULL(t.Included, 1) = 1
-                     THEN a.AbsencePercent ELSE 0 END) / 100 AS DECIMAL(6,2)) AS AbsentLessons
-FROM dbo.ATTENDANCE a
-JOIN dbo.STUDENT_PERSON sp ON sp.Student_PersonId = a.Student_PersonId
-LEFT JOIN dbo.ABSENCETYPE t ON t.AbsenceTypeId = a.AbsenceTypeId
-GROUP BY sp.Student_PersonId, sp.FirstName, sp.LastName
-ORDER BY sp.LastName, sp.FirstName;
+-- Anna: syg en hel dag
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 1
+WHERE Student_PersonId = 1
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-08-24');
+
+-- Mads: syg to dage
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 1
+WHERE Student_PersonId = 2
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date IN ('2026-09-02', '2026-09-03'));
+
+-- Oliver: kommer for sent til første lektion hver mandag (halv lektion, ingen årsag)
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 50, AbsenceTypeId = NULL
+WHERE Student_PersonId = 4
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON
+                   WHERE LessonNumber = 1
+                     AND Date IN ('2026-08-17', '2026-08-24', '2026-08-31', '2026-09-07'));
+
+-- Oliver: mangler i de to sidste lektioner hver fredag (ingen årsag)
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = NULL
+WHERE Student_PersonId = 4
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON
+                   WHERE LessonNumber IN (3, 4)
+                     AND Date IN ('2026-08-21', '2026-08-28', '2026-09-04', '2026-09-11'));
+
+-- Emma: fri en hel dag af private grunde
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 2
+WHERE Student_PersonId = 5
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-08-28');
+
+-- Noah: syg en hel uge
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 1
+WHERE Student_PersonId = 8
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date BETWEEN '2026-08-31' AND '2026-09-04');
+
+-- William: går midt i sidste lektion en enkelt dag af private grunde (halv lektion)
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 50, AbsenceTypeId = 2
+WHERE Student_PersonId = 10
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-08-25' AND LessonNumber = 4);
+
+-- Hele 1.c: på ekskursion en hel dag (tæller ikke med i fraværet)
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 3
+WHERE Student_PersonId IN (9, 10, 11, 12)
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-09-10');
 GO

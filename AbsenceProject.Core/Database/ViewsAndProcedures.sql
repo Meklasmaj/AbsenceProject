@@ -1,6 +1,6 @@
-﻿-- Tilføjer view og stored procedures til FravaerDB. Køres efter CreateDatabase.sql.
+﻿-- Tilføjer view og stored procedures til AbsenceDB. Køres efter CreateDatabase.sql.
 
-USE FravaerDB;
+USE AbsenceDB;
 GO
 
 ---------------------------------------------------------------------------
@@ -202,7 +202,7 @@ BEGIN
            LessonId, Date, StartTime, EndTime, LessonNumber,
            TeamId, TeamName, TeamYear,
            AbsenceTypeId, AbsenceTypeName, Included
-    FROM dbo.vAttendance
+    FROM dbo.vAttendance -- Bruger Attendance view som kilde
     WHERE StudentId = @StudentId
     ORDER BY Date, LessonNumber;
 END
