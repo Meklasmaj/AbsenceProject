@@ -14,7 +14,7 @@ GO
 USE AbsenceDB;
 GO
 
--- Slet evt. eksisterende tabeller i databasen for at starte på en frisk. Slettes i omvendt rækkefølge af fremmednøglerne
+-- Slet evt. eksisterende tabeller i databasen, da scriptet fejler, hvis en tabel findes i forvejen. Slettes i omvendt rækkefølge af fremmednøglerne
 DROP TABLE IF EXISTS dbo.ATTENDANCE;
 DROP TABLE IF EXISTS dbo.ABSENCETYPE;
 DROP TABLE IF EXISTS dbo.LESSON;
@@ -22,17 +22,30 @@ DROP TABLE IF EXISTS dbo.STUDENT_PERSON_TEAM;
 DROP TABLE IF EXISTS dbo.TEAM;
 DROP TABLE IF EXISTS dbo.STUDENT_PERSON;
 DROP TABLE IF EXISTS dbo.SCHOOLCLASS;
+DROP TABLE IF EXISTS dbo.EDUCATION;
 GO
 
 ---------------------------------------------------------------------------
 -- Tabeller
 ---------------------------------------------------------------------------
 
+CREATE TABLE dbo.EDUCATION (                    -- Uddannelse
+    EducationId    INT IDENTITY(1,1) NOT NULL,
+    Type             NVARCHAR(10) NOT NULL,       -- fx "STX"
+    StartDate        DATE NOT NULL,
+    EndDate          DATE NOT NULL,
+    CONSTRAINT PK_Education PRIMARY KEY (EducationId),
+    CONSTRAINT UQ_Education_Type_StartDate UNIQUE (Type, StartDate)
+);
+
 CREATE TABLE dbo.SCHOOLCLASS (                    -- Klasse
     SchoolClassId    INT IDENTITY(1,1) NOT NULL,
+    EducationId      INT NOT NULL,
     Name             NVARCHAR(10) NOT NULL,       -- fx "1.a"
     ClassYear        INT NOT NULL,                -- årgang
     CONSTRAINT PK_SchoolClass PRIMARY KEY (SchoolClassId),
+    CONSTRAINT FK_SchoolClass_Education FOREIGN KEY (EducationId)
+        REFERENCES dbo.EDUCATION (EducationId),
     CONSTRAINT UQ_SchoolClass_Name_ClassYear UNIQUE (Name, ClassYear)   -- kun én "1.a" pr. årgang
 );
 
@@ -90,7 +103,7 @@ CREATE TABLE dbo.ATTENDANCE (                     -- Fremmøde
     Student_PersonId INT NOT NULL,
     LessonId         INT NOT NULL,
     Status           NVARCHAR(20) NOT NULL,
-    AbsencePercent   DECIMAL(5,2) NULL,           -- fravær i procent af lektionen: 50 eller 100
+    AbsenceRate      DECIMAL(3,2) NULL,           -- fravær som andel af lektionen: 0.5 eller 1
     AbsenceTypeId    INT NULL,                    -- NULL = ingen årsag registreret (tæller stadig med)
     CONSTRAINT PK_Attendance PRIMARY KEY (AttendanceId),
     CONSTRAINT FK_Attendance_StudentPerson FOREIGN KEY (Student_PersonId)
@@ -101,29 +114,36 @@ CREATE TABLE dbo.ATTENDANCE (                     -- Fremmøde
         REFERENCES dbo.ABSENCETYPE (AbsenceTypeId),
     CONSTRAINT UQ_Attendance_StudentPerson_Lesson UNIQUE (Student_PersonId, LessonId),
     CONSTRAINT CK_Attendance_StatusValue CHECK (Status IN ('Present', 'Absent')),
-    CONSTRAINT CK_Attendance_AbsencePercent CHECK (AbsencePercent IN (50, 100)),
-    -- Til stede: hverken AbsencePercent eller AbsenceTypeId. Fraværende: AbsencePercent skal udfyldes.
+    CONSTRAINT CK_Attendance_AbsenceRate CHECK (AbsenceRate IN (0.5, 1)),
+    -- Til stede: hverken AbsenceRate eller AbsenceTypeId. Fraværende: AbsenceRate skal udfyldes.
     CONSTRAINT CK_Attendance_Status CHECK (
-        (Status = 'Present' AND AbsencePercent IS NULL AND AbsenceTypeId IS NULL)
-     OR (Status = 'Absent'  AND AbsencePercent IS NOT NULL)
+        (Status = 'Present' AND AbsenceRate IS NULL AND AbsenceTypeId IS NULL)
+     OR (Status = 'Absent'  AND AbsenceRate IS NOT NULL)
     )
 );
 
--- Fremmednøgler får ikke automatisk et indeks. Student_PersonId er dækket af UNIQUE-constrainten
--- (den er første kolonne). LessonId er nummer to og får derfor sit eget indeks. Bruges til fravær pr.
--- hold, fremmøde for én lektion og til kontrol af fremmednøglen, når en lektion slettes.
+-- Indeksering af nøgler øger hastigheden på opslag i databasen, og vi vil derfor gerne have indekseret Student_PersonId og LessonId,
+-- da de er vigtige søgeparametre og Attendance kan komme til at indeholde mange rækker.
+-- Fremmednøgler får ikke automatisk et indeks, men primærnøgler og UNIQUE-constraints gør.
+-- UNIQUE (Student_PersonId, LessonId) indekserer først Student_PersonId og for hvert Student_PersonId sorteres LessonId.
+-- Indekseringen kan derfor ikke bruges til at slå op på lektion alene, og vi giver derfor LessonId sit eget indeks.
+-- Det bruges til fravær pr. hold, fremmøde for én lektion og til kontrol af fremmednøglen, når en lektion slettes.
+
 CREATE INDEX IX_Attendance_LessonId ON dbo.ATTENDANCE (LessonId);
 GO
 
 -- Alle fremmednøgler bruger standarden ON DELETE NO ACTION: en række kan ikke slettes, så længe andre
--- rækker refererer til den, så fraværshistorik ikke kan forsvinde ved et uheld.
+-- rækker refererer til den, så fraværshistorik kan ikke forsvinde ved et uheld.
 
 ---------------------------------------------------------------------------
 -- Faste testdata
 ---------------------------------------------------------------------------
 
-INSERT INTO dbo.SCHOOLCLASS (Name, ClassYear) VALUES
-(N'1.a', 2026), (N'1.b', 2026), (N'1.c', 2026);
+INSERT INTO dbo.EDUCATION (Type, StartDate, EndDate) VALUES
+(N'STX', '2026-08-17', '2029-06-30');   -- EducationId 1
+
+INSERT INTO dbo.SCHOOLCLASS (EducationId, Name, ClassYear) VALUES
+(1, N'1.a', 2026), (1, N'1.b', 2026), (1, N'1.c', 2026);
 
 INSERT INTO dbo.STUDENT_PERSON (FirstName, LastName, SchoolClassId) VALUES
 (N'Anna',    N'Jensen',      1),
@@ -234,46 +254,46 @@ JOIN dbo.LESSON l ON l.TeamId = spt.TeamId;
 -- AbsenceTypeId: 1 = Sygdom, 2 = Private forhold, 3 = Skolerelateret aktivitet, NULL = ingen årsag registreret
 
 -- Anna: syg en hel dag
-UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 1
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 1
 WHERE Student_PersonId = 1
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-08-24');
 
 -- Mads: syg to dage
-UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 1
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 1
 WHERE Student_PersonId = 2
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date IN ('2026-09-02', '2026-09-03'));
 
 -- Oliver: kommer for sent til første lektion hver mandag (halv lektion, ingen årsag)
-UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 50, AbsenceTypeId = NULL
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 0.5, AbsenceTypeId = NULL
 WHERE Student_PersonId = 4
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON
                    WHERE LessonNumber = 1
                      AND Date IN ('2026-08-17', '2026-08-24', '2026-08-31', '2026-09-07'));
 
 -- Oliver: mangler i de to sidste lektioner hver fredag (ingen årsag)
-UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = NULL
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = NULL
 WHERE Student_PersonId = 4
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON
                    WHERE LessonNumber IN (3, 4)
                      AND Date IN ('2026-08-21', '2026-08-28', '2026-09-04', '2026-09-11'));
 
 -- Emma: fri en hel dag af private grunde
-UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 2
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 2
 WHERE Student_PersonId = 5
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-08-28');
 
 -- Noah: syg en hel uge
-UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 1
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 1
 WHERE Student_PersonId = 8
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date BETWEEN '2026-08-31' AND '2026-09-04');
 
 -- William: går midt i sidste lektion en enkelt dag af private grunde (halv lektion)
-UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 50, AbsenceTypeId = 2
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 0.5, AbsenceTypeId = 2
 WHERE Student_PersonId = 10
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-08-25' AND LessonNumber = 4);
 
 -- Hele 1.c: på ekskursion en hel dag (tæller ikke med i fraværet)
-UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsencePercent = 100, AbsenceTypeId = 3
+UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 3
 WHERE Student_PersonId IN (9, 10, 11, 12)
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-09-10');
 GO
