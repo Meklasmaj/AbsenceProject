@@ -50,7 +50,7 @@ namespace AbsenceProject.Core.Repositories
                 throw new InvalidOperationException("Eleven har allerede fremmøde for lektionen.");
 
             _attendances.Add(new Attendance(_nextId, attendance.Student, attendance.Lesson,
-                attendance.Status, attendance.AbsencePercent, attendance.AbsenceType));
+                attendance.Status, attendance.AbsenceRate, attendance.AbsenceType));
             _nextId++;
         }
 
@@ -64,7 +64,7 @@ namespace AbsenceProject.Core.Repositories
                 throw new KeyNotFoundException("Fremmødet findes ikke.");
 
             existing.Status = attendance.Status;
-            existing.AbsencePercent = attendance.AbsencePercent;
+            existing.AbsenceRate = attendance.AbsenceRate;
             existing.AbsenceType = attendance.AbsenceType;
         }
 
@@ -81,12 +81,12 @@ namespace AbsenceProject.Core.Repositories
         private static void CheckAbsence(Attendance attendance)
         {
             if (attendance.Status == AttendanceStatus.Present
-                && (attendance.AbsencePercent != null || attendance.AbsenceType != null))
+                && (attendance.AbsenceRate != null || attendance.AbsenceType != null))
                 throw new ArgumentException("En elev, der er til stede, kan ikke have fravær eller fraværstype.", nameof(attendance));
 
             if (attendance.Status == AttendanceStatus.Absent
-                && attendance.AbsencePercent != 50 && attendance.AbsencePercent != 100)
-                throw new ArgumentException("Fravær skal være 50 eller 100 procent.", nameof(attendance));
+                && attendance.AbsenceRate != 0.5 && attendance.AbsenceRate != 1)
+                throw new ArgumentException("Fravær skal være 0,5 eller 1 (en halv eller en hel lektion).", nameof(attendance));
         }
     }
 }

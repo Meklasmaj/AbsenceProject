@@ -18,7 +18,7 @@ namespace AbsenceProject.Core.Repositories
         {
             using var connection = new SqlConnection(_connectionString); // using: Dispose() kaldes når var ikke er i scope længere.
             using var command = new SqlCommand("dbo.usp_Attendance_GetAll", connection);
-            command.CommandType = CommandType.StoredProcedure; // Fortæller, at teksten er navnet på en stored procedure og ikke en query
+            command.CommandType = CommandType.StoredProcedure; // Fortæller, at teksten i command er navnet på en stored procedure og ikke en query
 
             connection.Open();
             return ReadAttendances(command);
@@ -89,7 +89,7 @@ namespace AbsenceProject.Core.Repositories
         private static void AddAbsenceParameters(SqlCommand command, Attendance attendance)
         {
             command.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = attendance.Status.ToString(); // "Present" eller "Absent"
-            command.Parameters.Add("@AbsencePercent", SqlDbType.Decimal).Value = (object?)attendance.AbsencePercent ?? DBNull.Value; // null i C# skal sendes som DBNull til SQL
+            command.Parameters.Add("@AbsenceRate", SqlDbType.Decimal).Value = (object?)attendance.AbsenceRate ?? DBNull.Value; // null i C# skal sendes som DBNull til SQL
             command.Parameters.Add("@AbsenceTypeId", SqlDbType.Int).Value = (object?)attendance.AbsenceType?.AbsenceTypeId ?? DBNull.Value;
         }
 
@@ -104,7 +104,11 @@ namespace AbsenceProject.Core.Repositories
                     schoolClassId: reader.GetInt32(reader.GetOrdinal("SchoolClassId")), // Indlæs rækkens værdi for den angivne kolonne. GetOrdinal er nummeret på kolonnen i command's SELECT sætning. 
                     name: reader.GetString(reader.GetOrdinal("ClassName")),
                     startYear: reader.GetInt32(reader.GetOrdinal("ClassYear")),
-                    education: new Education(0, "", new DateOnly(2026, 12, 13), new DateOnly(2026, 12, 13))); // Databasen har endnu ikke Education. Samme midlertidige værdi som i DatabaseStudentRepository
+                    education: new Education( // Klassens uddannelse
+                        educationId: reader.GetInt32(reader.GetOrdinal("EducationId")),
+                        type: reader.GetString(reader.GetOrdinal("EducationType")),
+                        startDate: reader.GetFieldValue<DateOnly>(reader.GetOrdinal("EducationStartDate")), // DATE i SQL svarer til DateOnly i C#
+                        endDate: reader.GetFieldValue<DateOnly>(reader.GetOrdinal("EducationEndDate"))));
 
                 var student = new Student( // Nyt Student objekt med tilhørende SchoolClass
                     firstName: reader.GetString(reader.GetOrdinal("FirstName")),
@@ -135,17 +139,17 @@ namespace AbsenceProject.Core.Repositories
                         isIncluded: reader.GetBoolean(reader.GetOrdinal("Included")));
                 }
 
-                // AbsencePercent er NULL, når eleven er til stede
-                double? absencePercent = null;
-                if (!reader.IsDBNull(reader.GetOrdinal("AbsencePercent")))
-                    absencePercent = (double)reader.GetDecimal(reader.GetOrdinal("AbsencePercent")); // DECIMAL i SQL svarer til decimal i C#, men Attendance bruger double
+                // AbsenceRate er NULL, når eleven er til stede
+                double? absenceRate = null;
+                if (!reader.IsDBNull(reader.GetOrdinal("AbsenceRate")))
+                    absenceRate = (double)reader.GetDecimal(reader.GetOrdinal("AbsenceRate")); // DECIMAL i SQL svarer til decimal i C#, men Attendance bruger double
 
                 var attendance = new Attendance( // Nyt Attendance objekt med tilhørende Student, Lesson og evt. AbsenceType
                     attendanceId: reader.GetInt32(reader.GetOrdinal("AttendanceId")),
                     student: student,
                     lesson: lesson,
                     status: Enum.Parse<AttendanceStatus>(reader.GetString(reader.GetOrdinal("Status"))), // Teksten "Absent" bliver til AttendanceStatus.Absent
-                    absencePercent: absencePercent,
+                    absenceRate: absenceRate,
                     absenceType: absenceType);
                 attendances.Add(attendance); // Tilføj attendance objekt til listen
             }

@@ -7,14 +7,16 @@ GO
 -- View
 ---------------------------------------------------------------------------
 
--- Elev sammen med klasse (INNER JOIN). Bruges af alle procedures, der læser elever,
+-- Elev sammen med klasse og uddannelse (INNER JOIN). Bruges af alle procedures, der læser elever,
 -- så JOIN og kolonnenavne kun står ét sted
 CREATE OR ALTER VIEW dbo.vStudent
 AS
 SELECT s.Student_PersonId AS StudentId, s.FirstName, s.LastName,
-       c.SchoolClassId, c.Name AS ClassName, c.ClassYear
+       c.SchoolClassId, c.Name AS ClassName, c.ClassYear,
+       e.EducationId, e.Type AS EducationType, e.StartDate AS EducationStartDate, e.EndDate AS EducationEndDate
 FROM dbo.STUDENT_PERSON s
-JOIN dbo.SCHOOLCLASS c ON c.SchoolClassId = s.SchoolClassId;
+JOIN dbo.SCHOOLCLASS c ON c.SchoolClassId = s.SchoolClassId
+JOIN dbo.EDUCATION e ON e.EducationId = c.EducationId ;
 GO
 
 ---------------------------------------------------------------------------
@@ -26,20 +28,21 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear
-    FROM dbo.vStudent
+    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
+    EducationType, EducationStartDate, EducationEndDate
+    FROM dbo.vStudent -- Bruger student-view som kilde
     ORDER BY LastName, FirstName;
 END
 GO
 
--- Returnerer ingen rækker, hvis eleven ikke findes
-CREATE OR ALTER PROCEDURE dbo.usp_Student_GetById
+CREATE OR ALTER PROCEDURE dbo.usp_Student_GetById -- Returnerer ingen rækker, hvis eleven ikke findes
     @StudentId INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear
+    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
+    EducationType, EducationStartDate, EducationEndDate
     FROM dbo.vStudent
     WHERE StudentId = @StudentId;
 END
@@ -51,7 +54,8 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear
+    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
+    EducationType, EducationStartDate, EducationEndDate
     FROM dbo.vStudent
     WHERE ClassName = @ClassName
     ORDER BY LastName, FirstName;
@@ -64,7 +68,8 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear
+    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
+    EducationType, EducationStartDate, EducationEndDate
     FROM dbo.vStudent
     WHERE FirstName + N' ' + LastName LIKE N'%' + @SearchText + N'%'   -- % wildcard til LIKE
     ORDER BY FirstName, LastName;
@@ -107,8 +112,6 @@ BEGIN
 END
 GO
 
--- Først slettes de rækker i ATTENDANCE og STUDENT_PERSON_TEAM, der refererer til eleven.
--- Ellers vil ON DELETE NO ACTION afvise sletningen.
 CREATE OR ALTER PROCEDURE dbo.usp_Student_Remove
     @StudentId INT
 AS
@@ -119,12 +122,12 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;   -- de tre DELETE behandles som én enhed: alt eller intet
 
-        DELETE FROM dbo.ATTENDANCE          WHERE Student_PersonId = @StudentId;
-        DELETE FROM dbo.STUDENT_PERSON_TEAM WHERE Student_PersonId = @StudentId;
+        DELETE FROM dbo.ATTENDANCE          WHERE Student_PersonId = @StudentId; -- Først slettes de rækker i ATTENDANCE og STUDENT_PERSON_TEAM, der refererer til eleven.
+        DELETE FROM dbo.STUDENT_PERSON_TEAM WHERE Student_PersonId = @StudentId; -- Ellers vil ON DELETE NO ACTION afvise sletningen.
         DELETE FROM dbo.STUDENT_PERSON      WHERE Student_PersonId = @StudentId;
 
         IF @@ROWCOUNT = 0    -- gælder kun den sidste DELETE
-            THROW 50020, N'Eleven findes ikke.', 1;
+            THROW 50020, N'Eleven findes ikke.', 1; -- 50020 er en selvvalgt fejlkode, i tilfælde af at vi vil bruge den i C#. (Tal under 50000 er reserveret af SQL)
 
         COMMIT TRANSACTION;  -- først nu er sletningen permanent
     END TRY
@@ -139,12 +142,13 @@ GO
 -- Fremmøde: view
 ---------------------------------------------------------------------------
 
--- Fremmøde sammen med elev, klasse, lektion, hold og fraværstype.
+-- Fremmøde sammen med elev, klasse, uddannelse, lektion, hold og fraværstype.
 -- LEFT JOIN på ABSENCETYPE, fordi AbsenceTypeId kan være NULL. Med INNER JOIN ville de rækker mangle
 CREATE OR ALTER VIEW dbo.vAttendance
 AS
-SELECT a.AttendanceId, a.Status, a.AbsencePercent,
+SELECT a.AttendanceId, a.Status, a.AbsenceRate,
        s.StudentId, s.FirstName, s.LastName, s.SchoolClassId, s.ClassName, s.ClassYear,
+       s.EducationId, s.EducationType, s.EducationStartDate, s.EducationEndDate,
        l.LessonId, l.Date, l.StartTime, l.EndTime, l.LessonNumber,
        t.TeamId, t.Name AS TeamName, t.Year AS TeamYear,
        ty.AbsenceTypeId, ty.Name AS AbsenceTypeName, ty.Included
@@ -164,25 +168,26 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT AttendanceId, Status, AbsencePercent,
+    SELECT AttendanceId, Status, AbsenceRate,
            StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear,
+           EducationId, EducationType, EducationStartDate, EducationEndDate,
            LessonId, Date, StartTime, EndTime, LessonNumber,
            TeamId, TeamName, TeamYear,
            AbsenceTypeId, AbsenceTypeName, Included
-    FROM dbo.vAttendance
+    FROM dbo.vAttendance -- Bruger attendance-view som kilde
     ORDER BY Date, LessonNumber, LastName, FirstName;
 END
 GO
 
--- Returnerer ingen rækker, hvis fremmødet ikke findes
-CREATE OR ALTER PROCEDURE dbo.usp_Attendance_GetById
+CREATE OR ALTER PROCEDURE dbo.usp_Attendance_GetById -- Returnerer ingen rækker, hvis fremmødet ikke findes
     @AttendanceId INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT AttendanceId, Status, AbsencePercent,
+    SELECT AttendanceId, Status, AbsenceRate,
            StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear,
+           EducationId, EducationType, EducationStartDate, EducationEndDate,
            LessonId, Date, StartTime, EndTime, LessonNumber,
            TeamId, TeamName, TeamYear,
            AbsenceTypeId, AbsenceTypeName, Included
@@ -197,12 +202,13 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT AttendanceId, Status, AbsencePercent,
+    SELECT AttendanceId, Status, AbsenceRate,
            StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear,
+           EducationId, EducationType, EducationStartDate, EducationEndDate,
            LessonId, Date, StartTime, EndTime, LessonNumber,
            TeamId, TeamName, TeamYear,
            AbsenceTypeId, AbsenceTypeName, Included
-    FROM dbo.vAttendance -- Bruger Attendance view som kilde
+    FROM dbo.vAttendance
     WHERE StudentId = @StudentId
     ORDER BY Date, LessonNumber;
 END
@@ -216,14 +222,14 @@ CREATE OR ALTER PROCEDURE dbo.usp_Attendance_Add
     @StudentId      INT,
     @LessonId       INT,
     @Status         NVARCHAR(20),
-    @AbsencePercent DECIMAL(5,2),
+    @AbsenceRate    DECIMAL(3,2),
     @AbsenceTypeId  INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    INSERT INTO dbo.ATTENDANCE (Student_PersonId, LessonId, Status, AbsencePercent, AbsenceTypeId)
-    VALUES (@StudentId, @LessonId, @Status, @AbsencePercent, @AbsenceTypeId);
+    INSERT INTO dbo.ATTENDANCE (Student_PersonId, LessonId, Status, AbsenceRate, AbsenceTypeId)
+    VALUES (@StudentId, @LessonId, @Status, @AbsenceRate, @AbsenceTypeId);
 END
 GO
 
@@ -231,14 +237,14 @@ GO
 CREATE OR ALTER PROCEDURE dbo.usp_Attendance_Update
     @AttendanceId   INT,
     @Status         NVARCHAR(20),
-    @AbsencePercent DECIMAL(5,2),
+    @AbsenceRate    DECIMAL(3,2),
     @AbsenceTypeId  INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
     UPDATE dbo.ATTENDANCE
-    SET Status = @Status, AbsencePercent = @AbsencePercent, AbsenceTypeId = @AbsenceTypeId
+    SET Status = @Status, AbsenceRate = @AbsenceRate, AbsenceTypeId = @AbsenceTypeId
     WHERE AttendanceId = @AttendanceId;
 
     IF @@ROWCOUNT = 0

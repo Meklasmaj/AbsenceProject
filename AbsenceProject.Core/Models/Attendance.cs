@@ -34,17 +34,17 @@ namespace AbsenceProject.Core.Models
             }
         }
 
-        // Variabel og Properties AbsencePercent
-        private double? _absencePercent;
-        public double? AbsencePercent {
-            get => _absencePercent;
+        // Variabel og Properties AbsenceRate
+        private double? _absenceRate;
+        public double? AbsenceRate {
+            get => _absenceRate;
             set
             {
-                if (value < 0 || value > 100)
+                if (value < 0 || value > 1)
                 {
-                    throw new ArgumentException("Percentage can't be less than 0 or higher than 100.", nameof(value));
+                    throw new ArgumentException("Absence rate can't be less than 0 or higher than 1.", nameof(value));
                 }
-                _absencePercent = value;
+                _absenceRate = value;
             }
         }
 
@@ -55,13 +55,13 @@ namespace AbsenceProject.Core.Models
             set => _absenceType = value;
         }
 
-        // Constructor til at initialisere Attendace med AttendenceId, StudentId, LessonId, AttendanceStatus, AbsencePercent og AbsenceType
-        public Attendance(int attendanceId, Student student, Lesson lesson, AttendanceStatus status, double? absencePercent, AbsenceType? absenceType = null)
+        // Constructor til at initialisere Attendace med AttendenceId, StudentId, LessonId, AttendanceStatus, AbsenceRate og AbsenceType
+        public Attendance(int attendanceId, Student student, Lesson lesson, AttendanceStatus status, double? absenceRate, AbsenceType? absenceType = null)
         {
             _attendanceId = attendanceId;
             _student = student;
             _lesson = lesson;
-            AbsencePercent = absencePercent;
+            AbsenceRate = absenceRate;
             Status = status;
             AbsenceType = absenceType;
         }
