@@ -46,5 +46,15 @@ namespace AbsenceProject.Test.ModelsTest
             Assert.Throws<ArgumentException>(() => new Example(firstName, lastName));
         }
 
+        [TestMethod]
+        public void InitializePerson_WhenFirstNameIsWhiteSpace_ThrowsArgumentException()
+        {
+            //Arange
+            string firstName = " ";
+            string lastName = "Jakobsen";
+
+            //Act + Assert
+            Assert.Throws<ArgumentException>(() => new Example(firstName, lastName));
+        }
     }
 }
