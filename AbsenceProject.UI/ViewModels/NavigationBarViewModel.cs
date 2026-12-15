@@ -1,4 +1,8 @@
-﻿using System.Windows.Media;
+﻿using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
+using AbsenceProject.Core.Models;
+using AbsenceProject.UI.Services;
 
 namespace AbsenceProject.UI.ViewModels;
 
@@ -57,5 +61,43 @@ public class NavigationBarViewModel : ViewModelBase
             _button5Color = value;
             OnPropertyChanged();
         }
+    }
+    
+    private Employee _loggedInEmployee;
+    public Employee LoggedInEmployee
+    {
+        get => _loggedInEmployee;
+        set
+        {
+            _loggedInEmployee = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public RelayCommand NavigateStudentCommand
+    {
+        get;
+        set;
+    }
+
+    public NavigationBarViewModel()
+    {
+        NavigateStudentCommand = new RelayCommand(NavigateStudent);
+    }
+
+    public void NavigateStudent(object parameter)
+    {
+        App.NavigationService.NavigateTo(new StudentViewModel());
+        ResetColors();
+        Button2Color = Colors["HintBlueColor"];
+    }
+
+    public void ResetColors()
+    {
+        Button1Color = Colors["PrimaryColor"];
+        Button2Color = Colors["PrimaryColor"];
+        Button3Color = Colors["PrimaryColor"];
+        Button4Color = Colors["PrimaryColor"];
+        Button5Color = Colors["PrimaryColor"];
     }
 }
