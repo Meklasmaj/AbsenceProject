@@ -8,6 +8,7 @@ namespace AbsenceProject.UI.ViewModels;
 
 public class NavigationBarViewModel : ViewModelBase
 {
+    // Button colors is the background color of the button
     private string _button1Color = Colors["PrimaryColor"];
     public string Button1Color
     {
@@ -63,6 +64,7 @@ public class NavigationBarViewModel : ViewModelBase
         }
     }
     
+    // LoggedInEmployee used for showing name in bar
     private Employee _loggedInEmployee;
     public Employee LoggedInEmployee
     {
@@ -74,17 +76,14 @@ public class NavigationBarViewModel : ViewModelBase
         }
     }
 
-    public RelayCommand NavigateStudentCommand
-    {
-        get;
-        set;
-    }
+    public RelayCommand NavigateStudentCommand { get; set; }
 
     public NavigationBarViewModel()
     {
         NavigateStudentCommand = new RelayCommand(NavigateStudent);
     }
 
+    // Switches current view
     public void NavigateStudent(object parameter)
     {
         App.NavigationService.NavigateTo(new StudentViewModel());
@@ -92,6 +91,7 @@ public class NavigationBarViewModel : ViewModelBase
         Button2Color = Colors["HintBlueColor"];
     }
 
+    // Sets background color of all buttons back to normal
     public void ResetColors()
     {
         Button1Color = Colors["PrimaryColor"];
