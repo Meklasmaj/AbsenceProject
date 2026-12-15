@@ -21,7 +21,8 @@ public partial class App : Application
 
         /* Oprettelse af InMemory-repos:
         var attendances = new InMemoryAttendanceRepository();
-        var students = new InMemoryStudentRepository(attendances); */
+        var students = new InMemoryStudentRepository(attendances);
+        InMemoryTestData.Fill(students, attendances); */
         
         // Creating new Window
         var mainWindow = new MainWindow()
