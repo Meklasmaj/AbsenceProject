@@ -5,8 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:AbsenceProject.UI.Widgets"
              mc:Ignorable="d"
-             Width="100"
-             d:DesignHeight="300" d:DesignWidth="100">
+             Width="160"
+             d:DesignHeight="500" d:DesignWidth="160">
     
     <Grid Background="{Binding Colors[PrimaryColor]}">
         <!-- Grid Definitions -->
@@ -21,55 +21,82 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
         </Grid.RowDefinitions>
         
         <!-- Title -->
         <StackPanel Grid.Row="0" Margin="6">
-            <TextBlock Text="FRAVÆRSOVERBLIK" FontSize="8" Foreground="{Binding Colors[SecondaryText]}"/>
+            <TextBlock Text="FRAVÆRSOVERBLIK" FontSize="12" Foreground="{Binding Colors[SecondaryText]}"/>
         </StackPanel>
         
-        <!-- Buttons -->
-        <StackPanel Grid.Row="1" Margin="0,2,0,2">
-            <Button Height="18" Background="{Binding Button1Color}" BorderThickness="0" >
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="75" >
-                    <Image Width="10" Stretch="Uniform" Source="../Assets/Home.png"/>
-                    <TextBlock Text="Hjem" Foreground="{Binding Colors[PrimaryText]}" FontSize="8" Padding="4,0,0,0" />
+        <!-- Upper Buttons -->
+        <StackPanel Grid.Row="1" Margin="0,8,0,8">
+            <Button Height="25" Background="{Binding Button1Color}" BorderThickness="0" >
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="130" >
+                    <Image Width="20" Stretch="Uniform" Source="../Assets/Home.png"/>
+                    <TextBlock Text="Hjem" Foreground="{Binding Colors[PrimaryText]}" FontSize="16" Padding="4,0,0,0" />
                 </StackPanel>
             </Button>
         </StackPanel>
         
-        <StackPanel Grid.Row="2" Margin="0,2,0,2">
-            <Button Height="18" Background="{Binding Button1Color}" BorderThickness="0" >
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="75" >
-                    <Image Width="10" Stretch="Uniform" Source="../Assets/User.png"/>
-                    <TextBlock Text="Elever" Foreground="{Binding Colors[PrimaryText]}" FontSize="8" Padding="4,0,0,0" />
+        <StackPanel Grid.Row="2" Margin="0,8,0,8">
+            <Button Height="25" Background="{Binding Button2Color}" BorderThickness="0" Command="{Binding NavigateStudentCommand}" >
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="130" >
+                    <Image Width="20" Stretch="Uniform" Source="../Assets/User.png"/>
+                    <TextBlock Text="Elever" Foreground="{Binding Colors[PrimaryText]}" FontSize="16" Padding="4,0,0,0" />
                 </StackPanel>
             </Button>
         </StackPanel>
         
-        <StackPanel Grid.Row="3" Margin="0,2,0,2">
-            <Button Height="18" Background="{Binding Button1Color}" BorderThickness="0" >
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="75" >
-                    <Image Width="10" Stretch="Uniform" Source="../Assets/AppearanceGrid.png"/>
-                    <TextBlock Text="Klasser" Foreground="{Binding Colors[PrimaryText]}" FontSize="8" Padding="4,0,0,0" />
+        <StackPanel Grid.Row="3" Margin="0,8,0,8">
+            <Button Height="25" Background="{Binding Button3Color}" BorderThickness="0" >
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="130" >
+                    <Image Width="20" Stretch="Uniform" Source="../Assets/AppearanceGrid.png"/>
+                    <TextBlock Text="Klasser" Foreground="{Binding Colors[PrimaryText]}" FontSize="16" Padding="4,0,0,0" />
                 </StackPanel>
             </Button>
         </StackPanel>
         
-        <StackPanel Grid.Row="4" Margin="0,2,0,2">
-            <Button Height="18" Background="{Binding Button1Color}" BorderThickness="0" >
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="75" >
-                    <Image Width="10" Stretch="Uniform" Source="../Assets/NotificationAlert.png"/>
-                    <TextBlock Text="Påmindelser" Foreground="{Binding Colors[PrimaryText]}" FontSize="8" Padding="4,0,0,0" />
+        <StackPanel Grid.Row="4" Margin="0,8,0,8">
+            <Button Height="25" Background="{Binding Button4Color}" BorderThickness="0" >
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="130" >
+                    <Image Width="20" Stretch="Uniform" Source="../Assets/NotificationAlert.png"/>
+                    <TextBlock Text="Påmindelser" Foreground="{Binding Colors[PrimaryText]}" FontSize="16" Padding="4,0,0,0" />
                 </StackPanel>
             </Button>
         </StackPanel>
         
-        <StackPanel Grid.Row="5" Margin="0,2,0,2">
-            <Button Height="18" Background="{Binding Button1Color}" BorderThickness="0" >
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="75" >
-                    <Image Width="10" Stretch="Uniform" Source="../Assets/Document.png"/>
-                    <TextBlock Text="Rapporter" Foreground="{Binding Colors[PrimaryText]}" FontSize="8" Padding="4,0,0,0" />
+        <StackPanel Grid.Row="5" Margin="0,8,0,8">
+            <Button Height="25" Background="{Binding Button5Color}" BorderThickness="0" >
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="130" >
+                    <Image Width="20" Stretch="Uniform" Source="../Assets/Document.png"/>
+                    <TextBlock Text="Rapporter" Foreground="{Binding Colors[PrimaryText]}" FontSize="16" Padding="4,0,0,0" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+        
+        <!-- Lower Buttons -->
+        <StackPanel Grid.Row="7" Margin="8,8,0,8" Orientation="Horizontal" HorizontalAlignment="Left" Width="140">
+            <Image Width="16" Stretch="Uniform" Source="../Assets/User.png"/>
+            <TextBlock Text="{Binding LoggedInEmployee.FullName}" Foreground="{Binding Colors[PrimaryText]}" FontSize="12" Padding="4,0,0,0" />
+            <TextBlock Text=" • " Foreground="{Binding Colors[PrimaryText]}" FontSize="12" Padding="4,0,0,0" />
+            <TextBlock Text="{Binding LoggedInEmployee.Roles[0]}" Foreground="{Binding Colors[PrimaryText]}" FontSize="12" Padding="4,0,0,0" />
+        </StackPanel>
+        
+        <StackPanel Grid.Row="8" Margin="0,8,0,8">
+            <Button Height="25" Background="{Binding Button1Color}" BorderThickness="0" >
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="130" >
+                    <Image Width="20" Stretch="Uniform" Source="../Assets/Return.png"/>
+                    <TextBlock Text="Log ud" Foreground="{Binding Colors[PrimaryText]}" FontSize="16" Padding="4,0,0,0" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+        
+        <StackPanel Grid.Row="9" Margin="0,8,0,8">
+            <Button Height="25" Background="{Binding Button1Color}" BorderThickness="0" >
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Width="130" >
+                    <Image Width="20" Stretch="Uniform" Source="../Assets/Settings.png"/>
+                    <TextBlock Text="Indstillinger" Foreground="{Binding Colors[PrimaryText]}" FontSize="16" Padding="4,0,0,0" />
                 </StackPanel>
             </Button>
         </StackPanel>
