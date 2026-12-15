@@ -25,7 +25,7 @@ public abstract class ViewModelBase : INotifyPropertyChanged
             {"SelectedColor", "#e6f1fb"},
             {"PrimaryRedColor","#fcebeb"},
             {"PrimaryBlueColor","#378add"},
-            {"HintBlueColor", "#378add"},
+            {"HintBlueColor", "#85b7eb"},
             {"PrimaryRedText","#791f1f"},
             {"SecondaryRedText","#791f1f"},
             {"PrimaryGreenText","#27500a"}
