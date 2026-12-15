@@ -17,7 +17,7 @@ namespace AbsenceProject.Core.Repositories
         public List<Attendance> GetAll()
         {
             using var connection = new SqlConnection(_connectionString); // using: Dispose() kaldes når var ikke er i scope længere.
-            using var command = new SqlCommand("dbo.usp_Attendance_GetAll", connection);
+            using var command = new SqlCommand("dbo.usp_Attendance_GetAll", connection); // Hent alle rækker fra Attendance tabellen via stored procedure.
             command.CommandType = CommandType.StoredProcedure; // Fortæller, at teksten i command er navnet på en stored procedure og ikke en query
 
             connection.Open();
@@ -93,15 +93,15 @@ namespace AbsenceProject.Core.Repositories
             command.Parameters.Add("@AbsenceTypeId", SqlDbType.Int).Value = (object?)attendance.AbsenceType?.AbsenceTypeId ?? DBNull.Value;
         }
 
-        private static List<Attendance> ReadAttendances(SqlCommand command)     // Indlæs Attendance attributter fra DB til C# objekter
+        private static List<Attendance> ReadAttendances(SqlCommand command)     // Indlæs Attendance rækker fra DB til C# objekter
         {
             var attendances = new List<Attendance>();
 
             using var reader = command.ExecuteReader();
             while (reader.Read()) // Så længe der er rækker i resultatet
             {
-                var schoolClass = new SchoolClass( // Nyt SchoolClass objekt
-                    schoolClassId: reader.GetInt32(reader.GetOrdinal("SchoolClassId")), // Indlæs rækkens værdi for den angivne kolonne. GetOrdinal er nummeret på kolonnen i command's SELECT sætning. 
+                var schoolClass = new SchoolClass( // Nyt SchoolClass objekt med tilhørende Education
+                    schoolClassId: reader.GetInt32(reader.GetOrdinal("SchoolClassId")), // Indlæs rækkens værdi for den angivne kolonne. GetOrdinal er nummeret på SchoolClassId's kolonne i command's SELECT sætning, startende fra 0. 
                     name: reader.GetString(reader.GetOrdinal("ClassName")),
                     startYear: reader.GetInt32(reader.GetOrdinal("ClassYear")),
                     education: new Education( // Klassens uddannelse
