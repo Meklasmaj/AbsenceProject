@@ -84,9 +84,13 @@ public class NavigationBarViewModel : ViewModelBase
     }
 
     // Switches current view
+    // Should switch to StudentListView, but this is placeholder for now.
     public void NavigateStudent(object parameter)
     {
-        App.NavigationService.NavigateTo(new StudentViewModel());
+        // Sending a placeholder student since we should get this information from StudentListView
+        App.NavigationService.NavigateTo(new StudentViewModel(new Student("Mads", "Nielsen", 2,
+            new SchoolClass(2, "2.b", 2025, new Education(2, "Matematik",
+                new DateOnly(2025, 12, 12), new DateOnly(2025, 12, 12))))));
         ResetColors();
         Button2Color = Colors["HintBlueColor"];
     }
