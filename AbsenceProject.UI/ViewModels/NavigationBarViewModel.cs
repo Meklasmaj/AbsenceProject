@@ -1,13 +1,19 @@
 ﻿using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using AbsenceProject.Core.Interfaces;
 using AbsenceProject.Core.Models;
+using AbsenceProject.Core.Repositories;
 using AbsenceProject.UI.Services;
 
 namespace AbsenceProject.UI.ViewModels;
 
 public class NavigationBarViewModel : ViewModelBase
 {
+    private static InMemoryAttendanceRepository _attendanceRepository = new InMemoryAttendanceRepository();
+    private static InMemoryStudentRepository _studentRepository = new InMemoryStudentRepository(_attendanceRepository);
+    private static AbsenceService _absenceService = new AbsenceService(_studentRepository, _attendanceRepository);
+
     // Button colors is the background color of the button
     private string _button1Color = Colors["PrimaryColor"];
     public string Button1Color
@@ -81,6 +87,7 @@ public class NavigationBarViewModel : ViewModelBase
     public NavigationBarViewModel()
     {
         NavigateStudentCommand = new RelayCommand(NavigateStudent);
+        InMemoryTestData.Fill(_studentRepository, _attendanceRepository);
     }
 
     // Switches current view
@@ -88,9 +95,7 @@ public class NavigationBarViewModel : ViewModelBase
     public void NavigateStudent(object parameter)
     {
         // Sending a placeholder student since we should get this information from StudentListView
-        App.NavigationService.NavigateTo(new StudentViewModel(new Student("Mads", "Nielsen", 2,
-            new SchoolClass(2, "2.b", 2025, new Education(2, "Matematik",
-                new DateOnly(2025, 12, 12), new DateOnly(2025, 12, 12))))));
+        App.NavigationService.NavigateTo(new StudentViewModel(_studentRepository.GetAll()[0], _absenceService));
         ResetColors();
         Button2Color = Colors["HintBlueColor"];
     }
