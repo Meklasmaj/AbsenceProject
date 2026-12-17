@@ -3,6 +3,8 @@ using Microsoft.Extensions.Configuration;
 using System.Configuration;
 using System.Data;
 using System.Windows;
+using AbsenceProject.Core.Interfaces;
+using AbsenceProject.Core.Repositories;
 using AbsenceProject.UI.Services;
 using AbsenceProject.UI.ViewModels;
 
@@ -15,14 +17,10 @@ public partial class App : Application
 {
     public static MainViewModel _mainViewModel = new MainViewModel();
     public static NavigationService NavigationService = new NavigationService(_mainViewModel);
+    
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-
-        /* Oprettelse af InMemory-repos:
-        var attendances = new InMemoryAttendanceRepository();
-        var students = new InMemoryStudentRepository(attendances);
-        InMemoryTestData.Fill(students, attendances); */
         
         // Creating new Window
         var mainWindow = new MainWindow()
