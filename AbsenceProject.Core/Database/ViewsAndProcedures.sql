@@ -1,10 +1,10 @@
-﻿-- Tilføjer view og stored procedures til AbsenceDB. Køres efter CreateDatabase.sql.
+﻿-- Tilføjer views og stored procedures til AbsenceDB. Køres efter CreateDatabase.sql.
 
 USE AbsenceDB;
 GO
 
 ---------------------------------------------------------------------------
--- View
+-- Views
 ---------------------------------------------------------------------------
 
 -- Elev sammen med klasse og uddannelse (INNER JOIN). Bruges af alle procedures, der læser elever,
@@ -17,6 +17,18 @@ SELECT s.Student_PersonId AS StudentId, s.FirstName, s.LastName,
 FROM dbo.STUDENT_PERSON s
 JOIN dbo.SCHOOLCLASS c ON c.SchoolClassId = s.SchoolClassId
 JOIN dbo.EDUCATION e ON e.EducationId = c.EducationId ;
+GO
+
+-- Kun elever, som den indloggede medarbejder er mentor for.
+-- SUSER_SNAME() er navnet på det login, der kører forespørgslen, så hver mentor ser forskellige rækker
+CREATE OR ALTER VIEW dbo.vMentorStudent
+AS
+SELECT s.StudentId, s.FirstName, s.LastName, s.SchoolClassId, s.ClassName, s.ClassYear,
+       s.EducationId, s.EducationType, s.EducationStartDate, s.EducationEndDate
+FROM dbo.vStudent s
+JOIN dbo.STUDENT_PERSON sp ON sp.Student_PersonId = s.StudentId
+JOIN dbo.EMPLOYEE_PERSON e ON e.Employee_PersonId = sp.Mentor_Employee_PersonId
+WHERE e.LoginName = SUSER_SNAME();
 GO
 
 ---------------------------------------------------------------------------
@@ -73,6 +85,19 @@ BEGIN
     FROM dbo.vStudent
     WHERE FirstName + N' ' + LastName LIKE N'%' + @SearchText + N'%'   -- % wildcard til LIKE
     ORDER BY FirstName, LastName;
+END
+GO
+
+-- Ingen parameter: viewet finder selv den indloggede mentors elever, så man ikke kan bede om andre elever
+CREATE OR ALTER PROCEDURE dbo.usp_Student_GetForMentor
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
+    EducationType, EducationStartDate, EducationEndDate
+    FROM dbo.vMentorStudent
+    ORDER BY LastName, FirstName;
 END
 GO
 
@@ -214,6 +239,24 @@ BEGIN
 END
 GO
 
+-- Fremmøde for elever, som den indloggede medarbejder er mentor for
+CREATE OR ALTER PROCEDURE dbo.usp_Attendance_GetForMentor
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT AttendanceId, Status, AbsenceRate,
+           StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear,
+           EducationId, EducationType, EducationStartDate, EducationEndDate,
+           LessonId, Date, StartTime, EndTime, LessonNumber,
+           TeamId, TeamName, TeamYear,
+           AbsenceTypeId, AbsenceTypeName, Included
+    FROM dbo.vAttendance
+    WHERE StudentId IN (SELECT StudentId FROM dbo.vMentorStudent)
+    ORDER BY Date, LessonNumber, LastName, FirstName;
+END
+GO
+
 ---------------------------------------------------------------------------
 -- Fremmøde: ændringer
 ---------------------------------------------------------------------------
@@ -263,5 +306,22 @@ BEGIN
 
     IF @@ROWCOUNT = 0
         THROW 50040, N'Fremmødet findes ikke.', 1;
+END
+GO
+
+---------------------------------------------------------------------------
+-- Den indloggede medarbejder
+---------------------------------------------------------------------------
+
+-- Den medarbejder, hvis LoginName er det login, der kører proceduren. Ingen parameter, så man ikke kan
+-- hente andre medarbejdere. Returnerer ingen rækker, hvis loginet ikke er en medarbejder, fx en Windows-bruger
+CREATE OR ALTER PROCEDURE dbo.usp_Employee_GetCurrent
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT Employee_PersonId AS EmployeeId, FirstName, LastName
+    FROM dbo.EMPLOYEE_PERSON
+    WHERE LoginName = SUSER_SNAME();
 END
 GO
