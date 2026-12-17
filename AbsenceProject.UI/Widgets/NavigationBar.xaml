@@ -78,9 +78,9 @@
         <!-- Lower Buttons -->
         <StackPanel Grid.Row="7" Margin="8,8,0,8" Orientation="Horizontal" HorizontalAlignment="Left" Width="140">
             <Image Width="16" Stretch="Uniform" Source="../Assets/User.png"/>
-            <TextBlock Text="{Binding LoggedInEmployee.FullName}" Foreground="{Binding Colors[PrimaryText]}" FontSize="12" Padding="4,0,0,0" />
+            <TextBlock Text="Line" Foreground="{Binding Colors[PrimaryText]}" FontSize="12" Padding="4,0,0,0" />
             <TextBlock Text=" • " Foreground="{Binding Colors[PrimaryText]}" FontSize="12" Padding="4,0,0,0" />
-            <TextBlock Text="{Binding LoggedInEmployee.Roles[0].Title}" Foreground="{Binding Colors[PrimaryText]}" FontSize="12" Padding="4,0,0,0" />
+            <TextBlock Text="Studievejleder" Foreground="{Binding Colors[PrimaryText]}" FontSize="12" Padding="4,0,0,0" />
         </StackPanel>
         
         <StackPanel Grid.Row="8" Margin="0,8,0,8">
