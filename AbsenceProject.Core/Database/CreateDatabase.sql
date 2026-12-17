@@ -21,6 +21,7 @@ DROP TABLE IF EXISTS dbo.LESSON;
 DROP TABLE IF EXISTS dbo.STUDENT_PERSON_TEAM;
 DROP TABLE IF EXISTS dbo.TEAM;
 DROP TABLE IF EXISTS dbo.STUDENT_PERSON;
+DROP TABLE IF EXISTS dbo.EMPLOYEE_PERSON;
 DROP TABLE IF EXISTS dbo.SCHOOLCLASS;
 DROP TABLE IF EXISTS dbo.EDUCATION;
 GO
@@ -49,14 +50,27 @@ CREATE TABLE dbo.SCHOOLCLASS (                    -- Klasse
     CONSTRAINT UQ_SchoolClass_Name_ClassYear UNIQUE (Name, ClassYear)   -- kun én "1.a" pr. årgang
 );
 
+-- Oprettes før STUDENT_PERSON, fordi en elev kan have en medarbejder som mentor
+CREATE TABLE dbo.EMPLOYEE_PERSON (                -- Medarbejder (Person)
+    Employee_PersonId INT IDENTITY(1,1) NOT NULL,
+    FirstName        NVARCHAR(50) NOT NULL,
+    LastName         NVARCHAR(50) NOT NULL,
+    LoginName        NVARCHAR(128) NOT NULL,      -- SQL Servers loginnavn, fx "login_hanne". 128 tegn er det længste, et login kan være
+    CONSTRAINT PK_EmployeePerson PRIMARY KEY (Employee_PersonId),
+    CONSTRAINT UQ_EmployeePerson_LoginName UNIQUE (LoginName)   -- et login hører kun til én medarbejder
+);
+
 CREATE TABLE dbo.STUDENT_PERSON (                 -- Elev (Person)
     Student_PersonId INT IDENTITY(1,1) NOT NULL,
     FirstName        NVARCHAR(50) NOT NULL,
     LastName         NVARCHAR(50) NOT NULL,
     SchoolClassId    INT NOT NULL,
+    Mentor_Employee_PersonId INT NULL,            -- Medarbejder "er mentor for" Elev. NULL = eleven har ingen mentor
     CONSTRAINT PK_StudentPerson PRIMARY KEY (Student_PersonId),
     CONSTRAINT FK_StudentPerson_SchoolClass FOREIGN KEY (SchoolClassId)
-        REFERENCES dbo.SCHOOLCLASS (SchoolClassId)
+        REFERENCES dbo.SCHOOLCLASS (SchoolClassId),
+    CONSTRAINT FK_StudentPerson_Mentor FOREIGN KEY (Mentor_Employee_PersonId)
+        REFERENCES dbo.EMPLOYEE_PERSON (Employee_PersonId)
     -- Ingen UNIQUE på navnet: to elever kan hedde det samme
 );
 
@@ -158,6 +172,14 @@ INSERT INTO dbo.STUDENT_PERSON (FirstName, LastName, SchoolClassId) VALUES
 (N'William', N'Jørgensen',   3),
 (N'Clara',   N'Aagaard',     3),
 (N'Victor',  N'Madsen',      3);
+
+-- LoginName skal være det samme som navnet på medarbejderens login på serveren (SUSER_SNAME())
+INSERT INTO dbo.EMPLOYEE_PERSON (FirstName, LastName, LoginName) VALUES
+(N'Hanne', N'Dahl', N'login_hanne');   -- Employee_PersonId 1, mentor
+
+-- Hanne er mentor for Oliver og Noah. De andre elever har ingen mentor
+UPDATE dbo.STUDENT_PERSON SET Mentor_Employee_PersonId = 1
+WHERE Student_PersonId IN (4, 8);
 
 INSERT INTO dbo.ABSENCETYPE (Name, Included) VALUES
 (N'Sygdom',                   1),
