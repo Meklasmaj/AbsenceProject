@@ -21,4 +21,9 @@
       <ProjectReference Include="..\AbsenceProject.UI\AbsenceProject.UI.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="InterfacesTest\" />
+      <Folder Include="RepositoriesTest\" />
+    </ItemGroup>
+
 </Project>
