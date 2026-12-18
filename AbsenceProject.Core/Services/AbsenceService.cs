@@ -53,8 +53,8 @@ public class AbsenceService
             
         }
         
-        return ((periodAbsentCount / periodAttendances.Count * 100).ToString(),
-            (totalAbsentCount / attendances.Count * 100).ToString(),
-            lessons.Count.ToString());
+        return ((periodAbsentCount / periodAttendances.Count * 100).ToString("F0"),
+            (totalAbsentCount / attendances.Count * 100).ToString("F0"),
+            lessons.Count.ToString("F0"));
     }
 }
