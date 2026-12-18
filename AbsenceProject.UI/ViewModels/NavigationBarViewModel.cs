@@ -4,6 +4,7 @@ using System.Windows.Media;
 using AbsenceProject.Core.Interfaces;
 using AbsenceProject.Core.Models;
 using AbsenceProject.Core.Repositories;
+using AbsenceProject.Core.Services;
 using AbsenceProject.UI.Services;
 
 namespace AbsenceProject.UI.ViewModels;

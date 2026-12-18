@@ -2,7 +2,7 @@
 using AbsenceProject.Core.Models;
 using AbsenceProject.Core.Repositories;
 
-namespace AbsenceProject.UI.Services;
+namespace AbsenceProject.Core.Services;
 
 public class AbsenceService
 {

@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using AbsenceProject.Core.Interfaces;
 using AbsenceProject.Core.Models;
-using AbsenceProject.UI.Services;
+using AbsenceProject.Core.Services;
 
 namespace AbsenceProject.UI.ViewModels;
 
