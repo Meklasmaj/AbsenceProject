@@ -33,7 +33,7 @@
                     Background="{Binding Colors[PrimaryColor]}"
                     Margin="20, 10" HorizontalAlignment="Left">
             <Button BorderThickness="0" Background="{Binding Colors[PrimaryColor]}"
-                    Width="65" Height="25">
+                    Width="65" Height="25" Command="{Binding GoBackCommand}">
                 <StackPanel Orientation="Horizontal">
                     <Image Width="10" Stretch="Uniform" Source="../Assets/Return.png" Margin="5, 0, 0, 0"/>
                     <TextBlock Text="Elever" Margin="5, 0"/>

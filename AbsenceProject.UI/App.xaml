@@ -12,6 +12,9 @@
          <DataTemplate DataType="{x:Type viewModels:StudentViewModel}">
             <views:StudentView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:StudentListViewModel}">
+            <views:StudentListView />
+        </DataTemplate>
         
         <!-- Creating connection between ViewModel and Widget -->
         

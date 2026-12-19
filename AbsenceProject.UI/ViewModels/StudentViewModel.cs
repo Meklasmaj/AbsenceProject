@@ -1,8 +1,10 @@
 ﻿using System.Globalization;
 using System.Windows;
+using System.Windows.Input;
 using AbsenceProject.Core.Interfaces;
 using AbsenceProject.Core.Models;
 using AbsenceProject.Core.Services;
+using AbsenceProject.UI.Services;
 
 namespace AbsenceProject.UI.ViewModels;
 
@@ -10,6 +12,7 @@ public class StudentViewModel : ViewModelBase
 {
     private AbsenceService _absenceService;
     private static Calendar _calendar = CultureInfo.InvariantCulture.Calendar;
+    private List<Student> _students;
     
     private Student _selectedStudent;
     public Student SelectedStudent
@@ -87,9 +90,14 @@ public class StudentViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
+    
+    public ICommand GoBackCommand { get; set; }
 
-    public StudentViewModel(Student student, AbsenceService absenceService)
+    public StudentViewModel(Student student, AbsenceService absenceService, List<Student> students)
     {
+        GoBackCommand = new RelayCommand(GoBack);
+        
+        _students = students;
         SelectedStudent = student;
         _absenceService = absenceService;
         
@@ -99,5 +107,10 @@ public class StudentViewModel : ViewModelBase
         LessonBoxLineViewModel2 = new LessonBoxLineViewModel(student, absenceService, 1);
         LessonBoxLineViewModel3 = new LessonBoxLineViewModel(student, absenceService, 2);
         LessonBoxLineViewModel4 = new LessonBoxLineViewModel(student, absenceService, 3);
+    }
+
+    public void GoBack(object? parameter)
+    {
+        App.NavigationService.NavigateTo(new StudentListViewModel(_absenceService, _students));
     }
 }

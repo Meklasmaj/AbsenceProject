@@ -96,7 +96,8 @@ public class NavigationBarViewModel : ViewModelBase
     public void NavigateStudent(object parameter)
     {
         // Sending a placeholder student since we should get this information from StudentListView
-        App.NavigationService.NavigateTo(new StudentViewModel(_studentRepository.GetAll()[0], _absenceService));
+        App.NavigationService.NavigateTo(
+            new StudentListViewModel(_absenceService, _studentRepository.GetAll().ToList()));
         ResetColors();
         Button2Color = Colors["HintBlueColor"];
     }
