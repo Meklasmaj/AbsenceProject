@@ -432,31 +432,31 @@ public class StudentViewModel : ViewModelBase
         DateOnly weekEnd = weekStart.AddDays(6);
 
         WeekBox1Absence = _absenceService.CalculateWeeklyAbsence(SelectedStudent, weekStart, weekEnd);
-        Week1BoxHeight = int.Parse(WeekBox1Absence);
+        Week1BoxHeight = int.Parse(WeekBox1Absence) * 10;
         
         weekStart = weekStart.AddDays(-7);
         weekEnd = weekEnd.AddDays(-7);
         WeekBox2Absence = _absenceService.CalculateWeeklyAbsence(SelectedStudent, weekStart, weekEnd);
-        Week2BoxHeight = int.Parse(WeekBox2Absence);
+        Week2BoxHeight = int.Parse(WeekBox2Absence) * 10;
         
         weekStart = weekStart.AddDays(-7);
         weekEnd = weekEnd.AddDays(-7);
         WeekBox3Absence = _absenceService.CalculateWeeklyAbsence(SelectedStudent, weekStart, weekEnd);
-        Week3BoxHeight = int.Parse(WeekBox3Absence);
+        Week3BoxHeight = int.Parse(WeekBox3Absence) * 10;
         
         weekStart = weekStart.AddDays(-7);
         weekEnd = weekEnd.AddDays(-7);
         WeekBox4Absence = _absenceService.CalculateWeeklyAbsence(SelectedStudent, weekStart, weekEnd);
-        Week4BoxHeight = int.Parse(WeekBox4Absence);
+        Week4BoxHeight = int.Parse(WeekBox4Absence) * 10;
         
         weekStart = weekStart.AddDays(-7);
         weekEnd = weekEnd.AddDays(-7);
         WeekBox5Absence = _absenceService.CalculateWeeklyAbsence(SelectedStudent, weekStart, weekEnd);
-        Week5BoxHeight = int.Parse(WeekBox5Absence);
+        Week5BoxHeight = int.Parse(WeekBox5Absence) * 10;
         
         weekStart = weekStart.AddDays(-7);
         weekEnd = weekEnd.AddDays(-7);
         WeekBox6Absence = _absenceService.CalculateWeeklyAbsence(SelectedStudent, weekStart, weekEnd);
-        Week6BoxHeight = int.Parse(WeekBox6Absence);
+        Week6BoxHeight = int.Parse(WeekBox6Absence) * 10;
     }
 }
