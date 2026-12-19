@@ -173,6 +173,49 @@
                             Height="{Binding Week6BoxHeight}" Width="30"/>
                 <TextBlock Text="{Binding WeekBox6Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
             </StackPanel>
+        </Grid>
+        
+        <Grid Grid.Row="4" Margin="20, 0, 20, 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Headlines -->
+            <StackPanel Grid.Row="0" Grid.Column="0" Background="{Binding Colors[HintColor]}">
+                <TextBlock Text="Dato" Margin="8, 8, 0, 8"
+                           Foreground="{Binding Colors[SecondaryText]}"/>
+            </StackPanel>
+            
+            <StackPanel Grid.Row="0" Grid.Column="1" Background="{Binding Colors[HintColor]}">
+                <TextBlock Text="Modul" Margin="8, 8, 0, 8"
+                           Foreground="{Binding Colors[SecondaryText]}"/>
+            </StackPanel>
+            
+            <StackPanel Grid.Row="0" Grid.Column="2" Background="{Binding Colors[HintColor]}">
+                <TextBlock Text="Fag" Margin="8, 8, 0, 8"
+                           Foreground="{Binding Colors[SecondaryText]}"/>
+            </StackPanel>
+            
+            <StackPanel Grid.Row="0" Grid.Column="3" Background="{Binding Colors[HintColor]}">
+                <TextBlock Text="Type" Margin="8, 8, 0, 8"
+                           Foreground="{Binding Colors[SecondaryText]}"/>
+            </StackPanel>
+            
+            <!-- Module Data Rows -->
+            <StackPanel Grid.Row="1" Grid.Column="0" Background="{Binding Colors[PrimaryColor]}">
+                <TextBlock Text="Type" Margin="8, 8, 0, 8"
+                           Foreground="{Binding Colors[PrimaryText]}"/>
+            </StackPanel>
             
         </Grid>
         
