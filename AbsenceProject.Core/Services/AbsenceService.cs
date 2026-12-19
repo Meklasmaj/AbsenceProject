@@ -57,4 +57,35 @@ public class AbsenceService
             (totalAbsentCount / attendances.Count * 100).ToString("F0"),
             lessons.Count.ToString("F0"));
     }
+
+    public string CalculateWeeklyAbsence(Student student, DateOnly startDate, DateOnly endDate)
+    {
+        List<Attendance> attendances = _attendanceRepository.GetByStudentId(student.StudentId);
+        List<Attendance> weekAttendances = new List<Attendance>();
+        double weekAbsentCount = 0;
+
+        foreach (var attendance in attendances)
+        {
+            if (attendance.Lesson.Date >= startDate && attendance.Lesson.Date <= endDate)
+            {
+                if (attendance.Status == AttendanceStatus.Absent && attendance.AbsenceType.IsIncluded)
+                {
+                    weekAbsentCount++;
+                }
+               
+                weekAttendances.Add(attendance);
+            }
+            
+        }
+
+        if (int.TryParse((weekAbsentCount / weekAttendances.Count * 100).ToString("F0"), out int value))
+        {
+            return (weekAbsentCount / weekAttendances.Count * 100).ToString("F0");
+        }
+        else
+        {
+            return 0.ToString("F0");
+        }
+
+    }
 }
