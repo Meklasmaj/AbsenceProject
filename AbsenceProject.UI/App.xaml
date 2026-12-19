@@ -24,6 +24,9 @@
         <DataTemplate DataType="{x:Type viewModels:StudentAbsenceOverviewViewModel}">
             <widgets:StudentAbsenceOverview />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:LessonBoxLineViewModel}">
+            <widgets:LessonBoxLine />
+        </DataTemplate>
         
     </Application.Resources>
 </Application>

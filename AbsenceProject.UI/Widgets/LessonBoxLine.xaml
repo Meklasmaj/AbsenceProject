@@ -1,0 +1,36 @@
+﻿<UserControl x:Class="AbsenceProject.UI.Widgets.LessonBoxLine"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:AbsenceProject.UI.Widgets"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300">
+    <Grid Background="{Binding Colors[PrimaryColor]}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        
+        <StackPanel Grid.Column="0">
+            <TextBlock Text="{Binding Row1[Date]}" Margin="8, 8, 0, 8"
+                       Foreground="{Binding Colors[PrimaryText]}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+            <TextBlock Text="Modul"
+                       Foreground="{Binding Colors[PrimaryText]}" Margin="8, 8, 0, 8"/>
+            <TextBlock Text="{Binding Row1[Lesson]}" Margin="8, 8, 0, 8"
+                       Foreground="{Binding Colors[PrimaryText]}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+            <TextBlock Text="{Binding Row1[Subject]}" Margin="8, 8, 0, 8"
+                       Foreground="{Binding Colors[PrimaryText]}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="3">
+            <TextBlock Text="{Binding Row1[Type]}" Margin="8, 8, 0, 8"
+                       Foreground="{Binding Row1[TypeColor]}" FontWeight="Bold"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

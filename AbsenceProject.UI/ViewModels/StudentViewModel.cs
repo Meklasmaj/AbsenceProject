@@ -43,6 +43,50 @@ public class StudentViewModel : ViewModelBase
             OnPropertyChanged();
         }
     }
+    
+    private LessonBoxLineViewModel _lessonBoxLineViewModel1;
+    public LessonBoxLineViewModel LessonBoxLineViewModel1
+    {
+        get => _lessonBoxLineViewModel1;
+        set
+        {
+            _lessonBoxLineViewModel1 = value;
+            OnPropertyChanged();
+        }
+    }
+    
+    private LessonBoxLineViewModel _lessonBoxLineViewModel2;
+    public LessonBoxLineViewModel LessonBoxLineViewModel2
+    {
+        get => _lessonBoxLineViewModel2;
+        set
+        {
+            _lessonBoxLineViewModel2 = value;
+            OnPropertyChanged();
+        }
+    }
+    
+    private LessonBoxLineViewModel _lessonBoxLineViewModel3;
+    public LessonBoxLineViewModel LessonBoxLineViewModel3
+    {
+        get => _lessonBoxLineViewModel3;
+        set
+        {
+            _lessonBoxLineViewModel3 = value;
+            OnPropertyChanged();
+        }
+    }
+    
+    private LessonBoxLineViewModel _lessonBoxLineViewModel4;
+    public LessonBoxLineViewModel LessonBoxLineViewModel4
+    {
+        get => _lessonBoxLineViewModel4;
+        set
+        {
+            _lessonBoxLineViewModel4 = value;
+            OnPropertyChanged();
+        }
+    }
 
     public StudentViewModel(Student student, AbsenceService absenceService)
     {
@@ -51,5 +95,9 @@ public class StudentViewModel : ViewModelBase
         
         WeeklyAbsenceViewModel = new WeeklyAbsenceBoxViewModel(student, absenceService);
         StudentOverviewViewModel = new StudentAbsenceOverviewViewModel(student, absenceService);
+        LessonBoxLineViewModel1 = new LessonBoxLineViewModel(student, absenceService, 0);
+        LessonBoxLineViewModel2 = new LessonBoxLineViewModel(student, absenceService, 1);
+        LessonBoxLineViewModel3 = new LessonBoxLineViewModel(student, absenceService, 2);
+        LessonBoxLineViewModel4 = new LessonBoxLineViewModel(student, absenceService, 3);
     }
 }

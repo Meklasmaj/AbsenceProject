@@ -88,4 +88,46 @@ public class AbsenceService
         }
 
     }
+
+    public (string, string, string, string) FetchLessonDetails(Student student, int index)
+    {
+        List<Attendance> attendances = _attendanceRepository.GetByStudentId(student.StudentId);
+        attendances.Reverse();
+        Attendance? attendance = null;
+        Lesson? lesson = null;
+
+        foreach (var a in attendances)
+        {
+            if (index < 0)
+            {
+                break;
+            }
+            
+            if (a.Status == AttendanceStatus.Absent)
+            {
+                if (index == 0)
+                {
+                    attendance = a;
+                    break;
+                }
+                else
+                {
+                    index--;
+                }
+            }
+        }
+
+        try
+        {
+            lesson = attendance?.Lesson;
+
+            string type = attendance.AbsenceType.IsIncluded ? "Fravær" : "Godkendt fravær";
+
+            return (lesson.Date.ToString(), lesson.LessonNumber.ToString(), lesson.Team.Name, type);
+        }
+        catch (Exception e)
+        {
+            return ("", "", "", "");
+        }
+    }
 }

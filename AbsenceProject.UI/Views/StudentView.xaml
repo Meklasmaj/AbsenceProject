@@ -15,6 +15,7 @@
              <RowDefinition Height="Auto" />
              <RowDefinition Height="Auto" />
              <RowDefinition Height="Auto" />
+             <RowDefinition Height="Auto" />
              <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         
@@ -46,15 +47,8 @@
         <!-- Graph Box -->
         <ContentControl Grid.Row="3" Content="{Binding WeeklyAbsenceViewModel}"/>
         
-        <!-- Module Overview Box -->
+        <!-- Lesson Overview Box -->
         <Grid Grid.Row="4" Margin="20, 0, 20, 0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
@@ -82,13 +76,25 @@
                 <TextBlock Text="Type" Margin="8, 8, 0, 8"
                            Foreground="{Binding Colors[SecondaryText]}"/>
             </StackPanel>
+        </Grid>
+        
+        <!-- Lesson Data Rows -->
+        <Grid Grid.Row="5" Margin="20, 0, 20, 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
             
-            <!-- Module Data Rows -->
-            <StackPanel Grid.Row="1" Grid.Column="0" Background="{Binding Colors[PrimaryColor]}">
-                <TextBlock Text="Type" Margin="8, 8, 0, 8"
-                           Foreground="{Binding Colors[PrimaryText]}"/>
-            </StackPanel>
-            
+            <!-- 1. Row -->
+            <ContentControl Grid.Row="0" Content="{Binding LessonBoxLineViewModel1}"/>
+            <!-- 2. Row -->
+            <ContentControl Grid.Row="1" Content="{Binding LessonBoxLineViewModel2}"/>
+            <!-- 3. Row -->
+            <ContentControl Grid.Row="2" Content="{Binding LessonBoxLineViewModel3}"/>
+            <!-- 4. Row -->
+            <ContentControl Grid.Row="3" Content="{Binding LessonBoxLineViewModel4}"/>
         </Grid>
     </Grid>
 </UserControl>
