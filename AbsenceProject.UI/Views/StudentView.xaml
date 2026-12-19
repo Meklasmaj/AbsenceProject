@@ -111,67 +111,67 @@
             <!-- 1. Box -->
             <StackPanel Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Bottom">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="8"/>
+                    <TextBlock Text="{Binding WeekBox1Absence}"/>
                     <TextBlock Text=" %"/>
                 </StackPanel>
                 <StackPanel Background="{Binding Colors[HintBlueColor]}"
                             Height="{Binding Week1BoxHeight}" Width="30"/>
-                <TextBlock Text="u42" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
+                <TextBlock Text="{Binding WeekBox1Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
             </StackPanel>
             
             <!-- 2. Box -->
             <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="8"/>
+                    <TextBlock Text="{Binding WeekBox2Absence}"/>
                     <TextBlock Text=" %"/>
                 </StackPanel>
                 <StackPanel Background="{Binding Colors[HintBlueColor]}"
                             Height="{Binding Week2BoxHeight}" Width="30"/>
-                <TextBlock Text="u43" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
+                <TextBlock Text="{Binding WeekBox2Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
             </StackPanel>
             
             <!-- 3. Box -->
             <StackPanel Grid.Row="1" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Bottom">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="8"/>
+                    <TextBlock Text="{Binding WeekBox3Absence}"/>
                     <TextBlock Text=" %"/>
                 </StackPanel>
                 <StackPanel Background="{Binding Colors[HintBlueColor]}"
                             Height="{Binding Week3BoxHeight}" Width="30"/>
-                <TextBlock Text="u44" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
+                <TextBlock Text="{Binding WeekBox3Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
             </StackPanel>
             
             <!-- 4. Box -->
             <StackPanel Grid.Row="1" Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Bottom">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="8"/>
+                    <TextBlock Text="{Binding WeekBox4Absence}"/>
                     <TextBlock Text=" %"/>
                 </StackPanel>
                 <StackPanel Background="{Binding Colors[HintBlueColor]}"
                             Height="{Binding Week4BoxHeight}" Width="30"/>
-                <TextBlock Text="u45" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
+                <TextBlock Text="{Binding WeekBox4Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
             </StackPanel>
             
             <!-- 5. Box -->
             <StackPanel Grid.Row="1" Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Bottom">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="8"/>
+                    <TextBlock Text="{Binding WeekBox5Absence}"/>
                     <TextBlock Text=" %"/>
                 </StackPanel>
                 <StackPanel Background="{Binding Colors[HintBlueColor]}"
                             Height="{Binding Week5BoxHeight}" Width="30"/>
-                <TextBlock Text="u46" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
+                <TextBlock Text="{Binding WeekBox5Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
             </StackPanel>
             
             <!-- 6. Box -->
             <StackPanel Grid.Row="1" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Bottom">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="8"/>
+                    <TextBlock Text="{Binding WeekBox6Absence}"/>
                     <TextBlock Text=" %"/>
                 </StackPanel>
                 <StackPanel Background="{Binding Colors[PrimaryBlueColor]}"
                             Height="{Binding Week6BoxHeight}" Width="30"/>
-                <TextBlock Text="u47" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
+                <TextBlock Text="{Binding WeekBox6Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
             </StackPanel>
             
         </Grid>
