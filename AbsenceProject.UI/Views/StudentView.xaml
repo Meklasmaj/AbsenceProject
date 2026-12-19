@@ -40,141 +40,13 @@
             </Button>
         </StackPanel>
         
-        <!-- Overview Row -->
-            <Grid Grid.Row="2">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                
-                <StackPanel Grid.Column="0" Background="{Binding AbsenceBoxColor1}"
-                            Margin="20, 5, 10, 0">
-                    <TextBlock Text="Samlet fravær" FontSize="10" Margin="10, 10, 0, 0"
-                               Foreground="{Binding AbsenceBox1TextSecondary}"/>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding AccumulatedAbsence}" FontSize="20"
-                                   Margin="10, 0, 0, 0"
-                                   Foreground="{Binding AbsenceBox1TextPrimary}"/>
-                        <TextBlock Text="%" FontSize="20" Margin="10, 0, 0, 0"
-                                   Foreground="{Binding AbsenceBox1TextPrimary}"/>
-                    </StackPanel>
-                    <TextBlock Text="i perioden" FontSize="10" Margin="10, 0, 0, 10"
-                               Foreground="{Binding AbsenceBox1TextTertiary}"/>
-                </StackPanel>
-                
-                <StackPanel Grid.Column="1" Background="{Binding AbsenceBoxColor2}"
-                            Margin="10, 5, 10, 0">
-                    <TextBlock Text="Totalt fravær" FontSize="10" Margin="10, 10, 0, 0"
-                               Foreground="{Binding AbsenceBox2TextSecondary}"/>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding TotalAbsence}" FontSize="20" Margin="10, 0, 0, 0"
-                                   Foreground="{Binding AbsenceBox2TextPrimary}"/>
-                        <TextBlock Text="%" FontSize="20" Margin="10, 0, 0, 0"
-                                   Foreground="{Binding AbsenceBox2TextPrimary}"/>
-                    </StackPanel>
-                    <TextBlock Text="i alt" FontSize="10" Margin="10, 0, 0, 10"
-                               Foreground="{Binding AbsenceBox2TextTertiary}"/>
-                </StackPanel>
-                
-                <StackPanel Grid.Column="2" Background="{Binding AbsenceBoxColor3}"
-                            Margin="10, 5, 20, 0">
-                    <TextBlock Text="Fraværsmoduler" FontSize="10" Margin="10, 10, 0, 0"
-                               Foreground="{Binding AbsenceBox3TextSecondary}"/>
-                    <TextBlock Text="{Binding AbsenceLessons}" FontSize="20" Margin="10, 0, 0, 0"
-                               Foreground="{Binding AbsenceBox3TextPrimary}"/>
-                    <TextBlock Text="registreret i perioden" FontSize="10" Margin="10, 0, 0, 10"
-                               Foreground="{Binding AbsenceBox3TextTertiary}"/>
-                </StackPanel>
-                
-            </Grid>
+        <!-- Overview Boxes -->
+        <ContentControl Grid.Row="2" Content="{Binding StudentOverviewViewModel}"/>
         
-        <!-- Weekly Absence Overview -->
-        <Grid Grid.Row="3" Background="{Binding Colors[PrimaryColor]}" Margin="20">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            
-            <StackPanel Grid.Row="0" Grid.Column="0" Margin="8">
-                <TextBlock Text="Fravær pr. uge"/>
-            </StackPanel>
-            
-            <!-- 1. Box -->
-            <StackPanel Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Bottom">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding WeekBox1Absence}"/>
-                    <TextBlock Text=" %"/>
-                </StackPanel>
-                <StackPanel Background="{Binding Colors[HintBlueColor]}"
-                            Height="{Binding Week1BoxHeight}" Width="30"/>
-                <TextBlock Text="{Binding WeekBox1Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
-            </StackPanel>
-            
-            <!-- 2. Box -->
-            <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding WeekBox2Absence}"/>
-                    <TextBlock Text=" %"/>
-                </StackPanel>
-                <StackPanel Background="{Binding Colors[HintBlueColor]}"
-                            Height="{Binding Week2BoxHeight}" Width="30"/>
-                <TextBlock Text="{Binding WeekBox2Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
-            </StackPanel>
-            
-            <!-- 3. Box -->
-            <StackPanel Grid.Row="1" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Bottom">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding WeekBox3Absence}"/>
-                    <TextBlock Text=" %"/>
-                </StackPanel>
-                <StackPanel Background="{Binding Colors[HintBlueColor]}"
-                            Height="{Binding Week3BoxHeight}" Width="30"/>
-                <TextBlock Text="{Binding WeekBox3Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
-            </StackPanel>
-            
-            <!-- 4. Box -->
-            <StackPanel Grid.Row="1" Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Bottom">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding WeekBox4Absence}"/>
-                    <TextBlock Text=" %"/>
-                </StackPanel>
-                <StackPanel Background="{Binding Colors[HintBlueColor]}"
-                            Height="{Binding Week4BoxHeight}" Width="30"/>
-                <TextBlock Text="{Binding WeekBox4Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
-            </StackPanel>
-            
-            <!-- 5. Box -->
-            <StackPanel Grid.Row="1" Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Bottom">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding WeekBox5Absence}"/>
-                    <TextBlock Text=" %"/>
-                </StackPanel>
-                <StackPanel Background="{Binding Colors[HintBlueColor]}"
-                            Height="{Binding Week5BoxHeight}" Width="30"/>
-                <TextBlock Text="{Binding WeekBox5Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
-            </StackPanel>
-            
-            <!-- 6. Box -->
-            <StackPanel Grid.Row="1" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Bottom">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding WeekBox6Absence}"/>
-                    <TextBlock Text=" %"/>
-                </StackPanel>
-                <StackPanel Background="{Binding Colors[PrimaryBlueColor]}"
-                            Height="{Binding Week6BoxHeight}" Width="30"/>
-                <TextBlock Text="{Binding WeekBox6Num}" HorizontalAlignment="Center" Margin="0, 0, 0, 8"/>
-            </StackPanel>
-        </Grid>
+        <!-- Graph Box -->
+        <ContentControl Grid.Row="3" Content="{Binding WeeklyAbsenceViewModel}"/>
         
+        <!-- Module Overview Box -->
         <Grid Grid.Row="4" Margin="20, 0, 20, 0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
@@ -218,6 +90,5 @@
             </StackPanel>
             
         </Grid>
-        
     </Grid>
 </UserControl>

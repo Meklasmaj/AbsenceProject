@@ -18,6 +18,12 @@
         <DataTemplate DataType="{x:Type viewModels:NavigationBarViewModel}">
             <widgets:NavigationBar />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:WeeklyAbsenceBoxViewModel}">
+            <widgets:WeeklyAbsenceBox />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:StudentAbsenceOverviewViewModel}">
+            <widgets:StudentAbsenceOverview />
+        </DataTemplate>
         
     </Application.Resources>
 </Application>
