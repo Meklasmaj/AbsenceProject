@@ -41,7 +41,7 @@ namespace AbsenceProject.Core.Repositories
             students.Add(new Student("Victor", "Madsen", 0, class1c));
         }
 
-        // 4 lektioner hver hverdag i fire uger, fra 17. august til 11. september 2026
+        // 4 lektioner hver hverdag i fire uger, fra 23. november til 18. december 2026
         private static List<Lesson> CreateLessons()
         {
             // Hvert fag har tre hold: A, B og C
@@ -51,7 +51,7 @@ namespace AbsenceProject.Core.Repositories
             var historie = new Team[] { new Team(10, "Historie A", 2026), new Team(11, "Historie B", 2026), new Team(12, "Historie C", 2026) };
 
             var lessons = new List<Lesson>();
-            var firstMonday = new DateOnly(2026, 8, 17);
+            var firstMonday = new DateOnly(2026, 11, 23);
 
             for (int week = 0; week < 4; week++) // Alle fire uger har samme skema
             {
@@ -123,33 +123,33 @@ namespace AbsenceProject.Core.Repositories
             var skole = new AbsenceType(3, "Skolerelateret aktivitet", false); // Tæller ikke med i fraværet
 
             // Anna: syg en hel dag
-            SetAbsent(attendances, 1, new DateOnly(2026, 8, 24), 1, sygdom);
+            SetAbsent(attendances, 1, new DateOnly(2026, 11, 30), 1, sygdom);
 
             // Mads: syg to dage
-            SetAbsent(attendances, 2, new DateOnly(2026, 9, 2), 1, sygdom);
-            SetAbsent(attendances, 2, new DateOnly(2026, 9, 3), 1, sygdom);
+            SetAbsent(attendances, 2, new DateOnly(2026, 12, 9), 1, sygdom);
+            SetAbsent(attendances, 2, new DateOnly(2026, 12, 10), 1, sygdom);
 
             // Oliver: ingen årsag registreret
             for (int week = 0; week < 4; week++)
             {
-                var monday = new DateOnly(2026, 8, 17).AddDays(week * 7);
+                var monday = new DateOnly(2026, 11, 23).AddDays(week * 7);
                 SetAbsent(attendances, 4, monday, 0.5, null, 1);              // Kommer for sent til første lektion hver mandag
                 SetAbsent(attendances, 4, monday.AddDays(4), 1, null, 3, 4);  // Mangler i de to sidste lektioner hver fredag
             }
 
             // Emma: fri en hel dag af private grunde
-            SetAbsent(attendances, 5, new DateOnly(2026, 8, 28), 1, privat);
+            SetAbsent(attendances, 5, new DateOnly(2026, 12, 4), 1, privat);
 
-            // Noah: syg en hel uge, fra mandag den 31. august
+            // Noah: syg en hel uge, fra mandag den 7. december
             for (int day = 0; day < 5; day++)
-                SetAbsent(attendances, 8, new DateOnly(2026, 8, 31).AddDays(day), 1, sygdom);
+                SetAbsent(attendances, 8, new DateOnly(2026, 12, 7).AddDays(day), 1, sygdom);
 
             // William: går midt i sidste lektion en enkelt dag af private grunde
-            SetAbsent(attendances, 10, new DateOnly(2026, 8, 25), 0.5, privat, 4);
+            SetAbsent(attendances, 10, new DateOnly(2026, 12, 1), 0.5, privat, 4);
 
             // Hele 1.c (elev 9-12): på ekskursion en hel dag
             for (int studentId = 9; studentId <= 12; studentId++)
-                SetAbsent(attendances, studentId, new DateOnly(2026, 9, 10), 1, skole);
+                SetAbsent(attendances, studentId, new DateOnly(2026, 12, 17), 1, skole);
         }
 
         // Sætter en elev til fraværende på en dato. Uden lessonNumbers gælder det hele dagen
