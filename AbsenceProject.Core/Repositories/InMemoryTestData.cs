@@ -20,7 +20,9 @@ namespace AbsenceProject.Core.Repositories
         }
 
         // Hanne er studievejleder for 1.a (id 1) og 1.b (id 2) ligesom i CreateDatabase.sql.
-        // Begge repositories skal kende klasserne, så GetForCounselor giver det samme i begge
+        // Derefter viser GetAll osv. kun elever og fremmøde i de to klasser, ligesom når login_hanne bruger databasen.
+        // Begge repositories skal kende klasserne, så de viser de samme elever.
+        // Tilføjes til sidst, fordi AddAttendances og AddAbsences skal kunne se alle elever
         private static void AddCounselorClasses(InMemoryStudentRepository students, InMemoryAttendanceRepository attendances)
         {
             foreach (int schoolClassId in new[] { 1, 2 })

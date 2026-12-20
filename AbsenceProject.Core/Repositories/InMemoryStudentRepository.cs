@@ -21,18 +21,28 @@ namespace AbsenceProject.Core.Repositories
             _attendanceRepository = attendanceRepository;
         }
 
+        // De elever, den "indloggede" må se. Svarer til vVisibleStudent i databasen.
+        // Uden klasser opfører repository sig som administratoren og viser alle elever
+        private IEnumerable<Student> VisibleStudents()
+        {
+            if (_counselorClassIds.Count == 0)
+                return _students;
+
+            return _students.Where(s => s.SchoolClass != null && _counselorClassIds.Contains(s.SchoolClass.SchoolClassId));
+        }
+
         public List<Student> GetAll()
         {
-            return _students
+            return VisibleStudents()
                 .OrderBy(s => s.LastName, DanishComparer)
                 .ThenBy(s => s.FirstName, DanishComparer)
                 .ToList();
         }
 
-        // Returnerer null, hvis eleven ikke findes
+        // Returnerer null, hvis eleven ikke findes eller ikke må ses
         public Student? GetById(int id)
         {
-            return _students.FirstOrDefault(s => s.StudentId == id);
+            return VisibleStudents().FirstOrDefault(s => s.StudentId == id);
         }
 
         public List<Student> GetByClassName(string className)
@@ -44,23 +54,15 @@ namespace AbsenceProject.Core.Repositories
 
         public List<Student> SearchByName(string searchText)
         {
-            return _students
+            return VisibleStudents()
                 .Where(s => s.FullName.Contains(searchText, StringComparison.OrdinalIgnoreCase)) // Svarer til LIKE '%searchText%' i databasen
                 .OrderBy(s => s.FirstName, DanishComparer)
                 .ThenBy(s => s.LastName, DanishComparer)
                 .ToList();
         }
 
-        // Svarer til usp_Student_GetForCounselor. Sorteret ligesom GetAll
-        public List<Student> GetForCounselor()
-        {
-            return GetAll()
-                .Where(s => s.SchoolClass != null && _counselorClassIds.Contains(s.SchoolClass.SchoolClassId))
-                .ToList();
-        }
-
-        // Gør den "indloggede" studievejleder til studievejleder for klassen. Svarer til en række i EMPLOYEE_PERSON_SCHOOLCLASS.
-        // Findes ikke i IStudentRepository, fordi det kun bruges til testdata
+        // Gør den "indloggede" til studievejleder for klassen, så GetAll osv. kun viser elever i de tilføjede klasser.
+        // Svarer til en række i EMPLOYEE_PERSON_SCHOOLCLASS. Findes ikke i IStudentRepository, fordi det kun bruges til testdata
         public void AddCounselorClass(int schoolClassId)
         {
             _counselorClassIds.Add(schoolClassId);
@@ -80,7 +82,7 @@ namespace AbsenceProject.Core.Repositories
             if (student.SchoolClass == null)
                 throw new ArgumentException("En elev skal tilhøre en klasse", nameof(student));
 
-            var existing = GetById(student.StudentId);
+            var existing = _students.FirstOrDefault(s => s.StudentId == student.StudentId); // Update og Remove er kun til administratoren, så der filtreres ikke
             if (existing == null)
                 throw new KeyNotFoundException("Eleven findes ikke.");
 
@@ -92,7 +94,7 @@ namespace AbsenceProject.Core.Repositories
         // Sletter også elevens fremmøde ligesom usp_Student_Remove i databasen
         public void Remove(int id)
         {
-            var existing = GetById(id);
+            var existing = _students.FirstOrDefault(s => s.StudentId == id);
             if (existing == null)
                 throw new KeyNotFoundException("Eleven findes ikke.");
 
