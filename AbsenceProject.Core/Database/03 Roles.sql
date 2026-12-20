@@ -11,19 +11,6 @@ USE AbsenceDB;
 GO
 
 ---------------------------------------------------------------------------
--- Sletter mentor-rollen fra en tidligere version af scriptet
----------------------------------------------------------------------------
-
--- En rolle kan ikke slettes, så længe den har medlemmer
-IF DATABASE_PRINCIPAL_ID(N'rolle_mentor') IS NOT NULL
-BEGIN
-    IF DATABASE_PRINCIPAL_ID(N'hanne') IS NOT NULL
-        ALTER ROLE rolle_mentor DROP MEMBER hanne;
-    DROP ROLE rolle_mentor;
-END
-GO
-
----------------------------------------------------------------------------
 -- Studievejleder: elever i de klasser, man er studievejleder for
 ---------------------------------------------------------------------------
 
