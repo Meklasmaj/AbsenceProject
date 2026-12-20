@@ -58,12 +58,12 @@ namespace AbsenceProject.Core.Repositories
             return ReadStudents(command);
         }
 
-        // Ingen parameter: proceduren finder selv den indloggede mentor via SUSER_SNAME().
-        // Det er den eneste elev-procedure, som rolle_mentor har adgang til
-        public List<Student> GetForMentor()
+        // Ingen parameter: proceduren finder selv den indloggede studievejleder via SUSER_SNAME().
+        // Det er den eneste elev-procedure, som rolle_studievejleder har adgang til
+        public List<Student> GetForCounselor()
         {
             using var connection = new SqlConnection(_connectionString);
-            using var command = new SqlCommand("dbo.usp_Student_GetForMentor", connection);
+            using var command = new SqlCommand("dbo.usp_Student_GetForCounselor", connection);
             command.CommandType = CommandType.StoredProcedure;
 
             connection.Open();

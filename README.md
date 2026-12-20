@@ -33,8 +33,8 @@ Kør de fire scripts i `AbsenceProject.Core/Database` i denne rækkefølge, logg
 |---|---|---|
 | 1 | `CreateDatabase.sql` | Opretter databasen `AbsenceDB`, alle tabeller og testdata |
 | 2 | `ViewsAndProcedures.sql` | Opretter views og stored procedures |
-| 3 | `Roles.sql` | Opretter mentor-rollen og giver den rettigheder |
-| 4 | `DemoLogins.sql` | Opretter demo-login til mentoren i testdata |
+| 3 | `Roles.sql` | Opretter studievejleder-rollen og giver den rettigheder |
+| 4 | `DemoLogins.sql` | Opretter demo-login til studievejlederen i testdata |
 
 **I SSMS:** Åbn scriptet med **File → Open → File**, og klik **Execute** (F5).
 
@@ -62,7 +62,7 @@ med i Git, fordi den kan indeholde passwords. Kopiér eksemplet i samme mappe:
 Copy-Item AbsenceProject.UI\appsettings.example.json AbsenceProject.UI\appsettings.json
 ```
 
-Programmet logger ind som den bruger, der står i forbindelsen. Her er det mentoren Hanne, som er den
+Programmet logger ind som den bruger, der står i forbindelsen. Her er det studievejlederen Hanne, som er den
 eneste [demo-bruger](#demo-bruger).
 
 ```json
@@ -85,12 +85,12 @@ dotnet run --project AbsenceProject.UI
 
 ## Demo-bruger
 
-`DemoLogins.sql` opretter én medarbejder, mentoren Hanne Dahl. Loginet må kun køre mentor-rollens stored
-procedures og ser kun de elever, Hanne er mentor for. Det har ingen rettigheder til tabellerne.
+`DemoLogins.sql` opretter én medarbejder, studievejlederen Hanne Dahl. Loginet må kun køre studievejleder-rollens stored
+procedures og ser kun eleverne i de klasser, Hanne er studievejleder for. Det har ingen rettigheder til tabellerne.
 
 | Navn | Rolle | Login | Password | Ser |
 |---|---|---|---|---|
-| Hanne Dahl | Mentor | `login_hanne` | `Demo-Hanne-2026!` | Oliver og Noah og deres fremmøde |
+| Hanne Dahl | Studievejleder | `login_hanne` | `Demo-Hanne-2026!` | Eleverne i 1.a og 1.b og deres fremmøde |
 
 > Dette login og password er kun til demo og må aldrig bruges på en rigtig server.
 

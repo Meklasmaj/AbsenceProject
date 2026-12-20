@@ -1,4 +1,4 @@
-﻿-- Opretter mentor-rollen og giver den rettigheder i AbsenceDB. Køres efter ViewsAndProcedures.sql.
+﻿-- Opretter studievejleder-rollen og giver den rettigheder i AbsenceDB. Køres efter ViewsAndProcedures.sql.
 -- Logins og users til de enkelte medarbejdere oprettes ikke her, men af en administrator.
 --
 -- Rollen får kun lov til at køre sine egne procedures og ingen rettigheder til tabeller eller views.
@@ -11,14 +11,27 @@ USE AbsenceDB;
 GO
 
 ---------------------------------------------------------------------------
--- Mentor: elever, man er mentor for
+-- Sletter mentor-rollen fra en tidligere version af scriptet
 ---------------------------------------------------------------------------
 
-IF DATABASE_PRINCIPAL_ID(N'rolle_mentor') IS NULL
-    CREATE ROLE rolle_mentor;
+-- En rolle kan ikke slettes, så længe den har medlemmer
+IF DATABASE_PRINCIPAL_ID(N'rolle_mentor') IS NOT NULL
+BEGIN
+    IF DATABASE_PRINCIPAL_ID(N'hanne') IS NOT NULL
+        ALTER ROLE rolle_mentor DROP MEMBER hanne;
+    DROP ROLE rolle_mentor;
+END
 GO
 
-GRANT EXECUTE ON dbo.usp_Student_GetForMentor TO rolle_mentor;
-GRANT EXECUTE ON dbo.usp_Attendance_GetForMentor TO rolle_mentor;
-GRANT EXECUTE ON dbo.usp_Employee_GetCurrent TO rolle_mentor;   -- så programmet kan vise, hvem der er logget ind
+---------------------------------------------------------------------------
+-- Studievejleder: elever i de klasser, man er studievejleder for
+---------------------------------------------------------------------------
+
+IF DATABASE_PRINCIPAL_ID(N'rolle_studievejleder') IS NULL
+    CREATE ROLE rolle_studievejleder;
+GO
+
+GRANT EXECUTE ON dbo.usp_Student_GetForCounselor TO rolle_studievejleder;
+GRANT EXECUTE ON dbo.usp_Attendance_GetForCounselor TO rolle_studievejleder;
+GRANT EXECUTE ON dbo.usp_Employee_GetCurrent TO rolle_studievejleder;   -- så programmet kan vise, hvem der er logget ind
 GO

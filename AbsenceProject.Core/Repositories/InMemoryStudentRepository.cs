@@ -13,7 +13,7 @@ namespace AbsenceProject.Core.Repositories
         private readonly List<Student> _students = new List<Student>();
         private int _nextId = 1; // Svarer til IDENTITY(1,1) i databasen
         private readonly IAttendanceRepository _attendanceRepository;
-        private readonly HashSet<int> _mentorStudentIds = new HashSet<int>(); // Elever, som den "indloggede" mentor er mentor for
+        private readonly HashSet<int> _counselorClassIds = new HashSet<int>(); // Klasser, som den "indloggede" studievejleder er studievejleder for
 
         // attendanceRepository bruges i Remove, så elevens fremmøde slettes sammen med eleven
         public InMemoryStudentRepository(IAttendanceRepository attendanceRepository)
@@ -51,22 +51,19 @@ namespace AbsenceProject.Core.Repositories
                 .ToList();
         }
 
-        // Svarer til usp_Student_GetForMentor. Sorteret ligesom GetAll
-        public List<Student> GetForMentor()
+        // Svarer til usp_Student_GetForCounselor. Sorteret ligesom GetAll
+        public List<Student> GetForCounselor()
         {
             return GetAll()
-                .Where(s => _mentorStudentIds.Contains(s.StudentId))
+                .Where(s => s.SchoolClass != null && _counselorClassIds.Contains(s.SchoolClass.SchoolClassId))
                 .ToList();
         }
 
-        // Gør den "indloggede" mentor til mentor for eleven. Svarer til Mentor_Employee_PersonId i STUDENT_PERSON.
+        // Gør den "indloggede" studievejleder til studievejleder for klassen. Svarer til en række i EMPLOYEE_PERSON_SCHOOLCLASS.
         // Findes ikke i IStudentRepository, fordi det kun bruges til testdata
-        public void AddMentorStudent(int studentId)
+        public void AddCounselorClass(int schoolClassId)
         {
-            if (GetById(studentId) == null)
-                throw new KeyNotFoundException("Eleven findes ikke.");
-
-            _mentorStudentIds.Add(studentId);
+            _counselorClassIds.Add(schoolClassId);
         }
 
         public void Add(Student student)
@@ -103,7 +100,6 @@ namespace AbsenceProject.Core.Repositories
                 _attendanceRepository.Remove(attendance.AttendanceId);
 
             _students.Remove(existing);
-            _mentorStudentIds.Remove(id);
         }
     }
 }

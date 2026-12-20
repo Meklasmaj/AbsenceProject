@@ -12,7 +12,7 @@ namespace AbsenceProject.Core.Repositories
 
         private readonly List<Attendance> _attendances = new List<Attendance>();
         private int _nextId = 1; // Svarer til IDENTITY(1,1) i databasen
-        private readonly HashSet<int> _mentorStudentIds = new HashSet<int>(); // Elever, som den "indloggede" mentor er mentor for
+        private readonly HashSet<int> _counselorClassIds = new HashSet<int>(); // Klasser, som den "indloggede" studievejleder er studievejleder for
 
         public List<Attendance> GetAll()
         {
@@ -40,19 +40,19 @@ namespace AbsenceProject.Core.Repositories
                 .ToList();
         }
 
-        // Svarer til usp_Attendance_GetForMentor. Sorteret ligesom GetAll
-        public List<Attendance> GetForMentor()
+        // Svarer til usp_Attendance_GetForCounselor. Sorteret ligesom GetAll
+        public List<Attendance> GetForCounselor()
         {
             return GetAll()
-                .Where(a => _mentorStudentIds.Contains(a.Student.StudentId))
+                .Where(a => a.Student.SchoolClass != null && _counselorClassIds.Contains(a.Student.SchoolClass.SchoolClassId))
                 .ToList();
         }
 
-        // Gør den "indloggede" mentor til mentor for eleven, så elevens fremmøde kommer med i GetForMentor.
-        // Findes ikke i IAttendanceRepository, fordi det kun bruges til testdata
-        public void AddMentorStudent(int studentId)
+        // Gør den "indloggede" studievejleder til studievejleder for klassen, så fremmødet for klassens elever
+        // kommer med i GetForCounselor. Findes ikke i IAttendanceRepository, fordi det kun bruges til testdata
+        public void AddCounselorClass(int schoolClassId)
         {
-            _mentorStudentIds.Add(studentId);
+            _counselorClassIds.Add(schoolClassId);
         }
 
         // AttendanceId kan ikke ændres på et Attendance objekt, så der oprettes et nyt med det tildelte id

@@ -9,6 +9,6 @@ namespace AbsenceProject.Core.Interfaces
     {
         List<Student> GetByClassName(string className);
         List<Student> SearchByName(string searchText);
-        List<Student> GetForMentor(); // Kun elever, som den indloggede medarbejder er mentor for
+        List<Student> GetForCounselor(); // Kun elever i de klasser, som den indloggede medarbejder er studievejleder for
     }
 }

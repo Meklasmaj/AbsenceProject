@@ -16,17 +16,17 @@ namespace AbsenceProject.Core.Repositories
             AddStudents(students);
             AddAttendances(students, attendances, CreateLessons());
             AddAbsences(attendances);
-            AddMentorStudents(students, attendances);
+            AddCounselorClasses(students, attendances);
         }
 
-        // Hanne er mentor for Oliver (id 4) og Noah (id 8) ligesom i CreateDatabase.sql.
-        // Begge repositories skal kende mentorens elever, så GetForMentor giver det samme i begge
-        private static void AddMentorStudents(InMemoryStudentRepository students, InMemoryAttendanceRepository attendances)
+        // Hanne er studievejleder for 1.a (id 1) og 1.b (id 2) ligesom i CreateDatabase.sql.
+        // Begge repositories skal kende klasserne, så GetForCounselor giver det samme i begge
+        private static void AddCounselorClasses(InMemoryStudentRepository students, InMemoryAttendanceRepository attendances)
         {
-            foreach (int studentId in new[] { 4, 8 })
+            foreach (int schoolClassId in new[] { 1, 2 })
             {
-                students.AddMentorStudent(studentId);
-                attendances.AddMentorStudent(studentId);
+                students.AddCounselorClass(schoolClassId);
+                attendances.AddCounselorClass(schoolClassId);
             }
         }
 
