@@ -48,6 +48,18 @@ namespace AbsenceProject.Core.Repositories
             return ReadAttendances(command);
         }
 
+        // Ingen parameter: proceduren finder selv den indloggede mentor via SUSER_SNAME().
+        // Det er den eneste fremmøde-procedure, som rolle_mentor har adgang til
+        public List<Attendance> GetForMentor()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand("dbo.usp_Attendance_GetForMentor", connection);
+            command.CommandType = CommandType.StoredProcedure;
+
+            connection.Open();
+            return ReadAttendances(command);
+        }
+
         public void Add(Attendance attendance)
         {
             using var connection = new SqlConnection(_connectionString);

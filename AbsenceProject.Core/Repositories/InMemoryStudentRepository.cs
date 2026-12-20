@@ -13,6 +13,7 @@ namespace AbsenceProject.Core.Repositories
         private readonly List<Student> _students = new List<Student>();
         private int _nextId = 1; // Svarer til IDENTITY(1,1) i databasen
         private readonly IAttendanceRepository _attendanceRepository;
+        private readonly HashSet<int> _mentorStudentIds = new HashSet<int>(); // Elever, som den "indloggede" mentor er mentor for
 
         // attendanceRepository bruges i Remove, så elevens fremmøde slettes sammen med eleven
         public InMemoryStudentRepository(IAttendanceRepository attendanceRepository)
@@ -50,7 +51,24 @@ namespace AbsenceProject.Core.Repositories
                 .ToList();
         }
 
-        
+        // Svarer til usp_Student_GetForMentor. Sorteret ligesom GetAll
+        public List<Student> GetForMentor()
+        {
+            return GetAll()
+                .Where(s => _mentorStudentIds.Contains(s.StudentId))
+                .ToList();
+        }
+
+        // Gør den "indloggede" mentor til mentor for eleven. Svarer til Mentor_Employee_PersonId i STUDENT_PERSON.
+        // Findes ikke i IStudentRepository, fordi det kun bruges til testdata
+        public void AddMentorStudent(int studentId)
+        {
+            if (GetById(studentId) == null)
+                throw new KeyNotFoundException("Eleven findes ikke.");
+
+            _mentorStudentIds.Add(studentId);
+        }
+
         public void Add(Student student)
         {
             if (student.SchoolClass == null)
@@ -85,6 +103,7 @@ namespace AbsenceProject.Core.Repositories
                 _attendanceRepository.Remove(attendance.AttendanceId);
 
             _students.Remove(existing);
+            _mentorStudentIds.Remove(id);
         }
     }
 }
