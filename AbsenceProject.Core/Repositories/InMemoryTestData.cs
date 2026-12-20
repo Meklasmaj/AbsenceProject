@@ -16,6 +16,18 @@ namespace AbsenceProject.Core.Repositories
             AddStudents(students);
             AddAttendances(students, attendances, CreateLessons());
             AddAbsences(attendances);
+            AddCounselorClasses(students, attendances);
+        }
+
+        // Hanne er studievejleder for 1.a (id 1) og 1.b (id 2) ligesom i CreateDatabase.sql.
+        // Begge repositories skal kende klasserne, så GetForCounselor giver det samme i begge
+        private static void AddCounselorClasses(InMemoryStudentRepository students, InMemoryAttendanceRepository attendances)
+        {
+            foreach (int schoolClassId in new[] { 1, 2 })
+            {
+                students.AddCounselorClass(schoolClassId);
+                attendances.AddCounselorClass(schoolClassId);
+            }
         }
 
         private static void AddStudents(InMemoryStudentRepository students)

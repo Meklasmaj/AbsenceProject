@@ -48,6 +48,18 @@ namespace AbsenceProject.Core.Repositories
             return ReadAttendances(command);
         }
 
+        // Ingen parameter: proceduren finder selv den indloggede studievejleder via SUSER_SNAME().
+        // Det er den eneste fremmøde-procedure, som rolle_studievejleder har adgang til
+        public List<Attendance> GetForCounselor()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand("dbo.usp_Attendance_GetForCounselor", connection);
+            command.CommandType = CommandType.StoredProcedure;
+
+            connection.Open();
+            return ReadAttendances(command);
+        }
+
         public void Add(Attendance attendance)
         {
             using var connection = new SqlConnection(_connectionString);

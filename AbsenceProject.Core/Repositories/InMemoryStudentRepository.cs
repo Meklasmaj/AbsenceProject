@@ -13,6 +13,7 @@ namespace AbsenceProject.Core.Repositories
         private readonly List<Student> _students = new List<Student>();
         private int _nextId = 1; // Svarer til IDENTITY(1,1) i databasen
         private readonly IAttendanceRepository _attendanceRepository;
+        private readonly HashSet<int> _counselorClassIds = new HashSet<int>(); // Klasser, som den "indloggede" studievejleder er studievejleder for
 
         // attendanceRepository bruges i Remove, så elevens fremmøde slettes sammen med eleven
         public InMemoryStudentRepository(IAttendanceRepository attendanceRepository)
@@ -50,7 +51,21 @@ namespace AbsenceProject.Core.Repositories
                 .ToList();
         }
 
-        
+        // Svarer til usp_Student_GetForCounselor. Sorteret ligesom GetAll
+        public List<Student> GetForCounselor()
+        {
+            return GetAll()
+                .Where(s => s.SchoolClass != null && _counselorClassIds.Contains(s.SchoolClass.SchoolClassId))
+                .ToList();
+        }
+
+        // Gør den "indloggede" studievejleder til studievejleder for klassen. Svarer til en række i EMPLOYEE_PERSON_SCHOOLCLASS.
+        // Findes ikke i IStudentRepository, fordi det kun bruges til testdata
+        public void AddCounselorClass(int schoolClassId)
+        {
+            _counselorClassIds.Add(schoolClassId);
+        }
+
         public void Add(Student student)
         {
             if (student.SchoolClass == null)

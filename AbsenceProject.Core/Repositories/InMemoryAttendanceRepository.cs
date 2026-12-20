@@ -12,6 +12,7 @@ namespace AbsenceProject.Core.Repositories
 
         private readonly List<Attendance> _attendances = new List<Attendance>();
         private int _nextId = 1; // Svarer til IDENTITY(1,1) i databasen
+        private readonly HashSet<int> _counselorClassIds = new HashSet<int>(); // Klasser, som den "indloggede" studievejleder er studievejleder for
 
         public List<Attendance> GetAll()
         {
@@ -37,6 +38,21 @@ namespace AbsenceProject.Core.Repositories
                 .OrderBy(a => a.Lesson.Date)
                 .ThenBy(a => a.Lesson.LessonNumber)
                 .ToList();
+        }
+
+        // Svarer til usp_Attendance_GetForCounselor. Sorteret ligesom GetAll
+        public List<Attendance> GetForCounselor()
+        {
+            return GetAll()
+                .Where(a => a.Student.SchoolClass != null && _counselorClassIds.Contains(a.Student.SchoolClass.SchoolClassId))
+                .ToList();
+        }
+
+        // Gør den "indloggede" studievejleder til studievejleder for klassen, så fremmødet for klassens elever
+        // kommer med i GetForCounselor. Findes ikke i IAttendanceRepository, fordi det kun bruges til testdata
+        public void AddCounselorClass(int schoolClassId)
+        {
+            _counselorClassIds.Add(schoolClassId);
         }
 
         // AttendanceId kan ikke ændres på et Attendance objekt, så der oprettes et nyt med det tildelte id

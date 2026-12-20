@@ -58,6 +58,18 @@ namespace AbsenceProject.Core.Repositories
             return ReadStudents(command);
         }
 
+        // Ingen parameter: proceduren finder selv den indloggede studievejleder via SUSER_SNAME().
+        // Det er den eneste elev-procedure, som rolle_studievejleder har adgang til
+        public List<Student> GetForCounselor()
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand("dbo.usp_Student_GetForCounselor", connection);
+            command.CommandType = CommandType.StoredProcedure;
+
+            connection.Open();
+            return ReadStudents(command);
+        }
+
         // Add og Update er beregnet til importen fra Lectio
         public void Add(Student student)
         {

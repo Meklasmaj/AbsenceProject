@@ -3,6 +3,11 @@
 USE AbsenceDB;
 GO
 
+-- Sletter mentor-view og -procedures fra en tidligere version af scriptet. De bruger en kolonne, der ikke findes mere
+DROP PROCEDURE IF EXISTS dbo.usp_Student_GetForMentor, dbo.usp_Attendance_GetForMentor;
+DROP VIEW IF EXISTS dbo.vMentorStudent;
+GO
+
 ---------------------------------------------------------------------------
 -- Views
 ---------------------------------------------------------------------------
@@ -19,15 +24,15 @@ JOIN dbo.SCHOOLCLASS c ON c.SchoolClassId = s.SchoolClassId
 JOIN dbo.EDUCATION e ON e.EducationId = c.EducationId ;
 GO
 
--- Kun elever, som den indloggede medarbejder er mentor for.
--- SUSER_SNAME() er navnet på det login, der kører forespørgslen, så hver mentor ser forskellige rækker
-CREATE OR ALTER VIEW dbo.vMentorStudent
+-- Kun elever i de klasser, som den indloggede medarbejder er studievejleder for.
+-- SUSER_SNAME() er navnet på det login, der kører forespørgslen, så hver studievejleder ser forskellige rækker
+CREATE OR ALTER VIEW dbo.vCounselorStudent
 AS
 SELECT s.StudentId, s.FirstName, s.LastName, s.SchoolClassId, s.ClassName, s.ClassYear,
        s.EducationId, s.EducationType, s.EducationStartDate, s.EducationEndDate
 FROM dbo.vStudent s
-JOIN dbo.STUDENT_PERSON sp ON sp.Student_PersonId = s.StudentId
-JOIN dbo.EMPLOYEE_PERSON e ON e.Employee_PersonId = sp.Mentor_Employee_PersonId
+JOIN dbo.EMPLOYEE_PERSON_SCHOOLCLASS ec ON ec.SchoolClassId = s.SchoolClassId
+JOIN dbo.EMPLOYEE_PERSON e ON e.Employee_PersonId = ec.Employee_PersonId
 WHERE e.LoginName = SUSER_SNAME();
 GO
 
@@ -88,15 +93,15 @@ BEGIN
 END
 GO
 
--- Ingen parameter: viewet finder selv den indloggede mentors elever, så man ikke kan bede om andre elever
-CREATE OR ALTER PROCEDURE dbo.usp_Student_GetForMentor
+-- Ingen parameter: viewet finder selv den indloggede studievejleders elever, så man ikke kan bede om andre elever
+CREATE OR ALTER PROCEDURE dbo.usp_Student_GetForCounselor
 AS
 BEGIN
     SET NOCOUNT ON;
 
     SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
     EducationType, EducationStartDate, EducationEndDate
-    FROM dbo.vMentorStudent
+    FROM dbo.vCounselorStudent
     ORDER BY LastName, FirstName;
 END
 GO
@@ -239,8 +244,8 @@ BEGIN
 END
 GO
 
--- Fremmøde for elever, som den indloggede medarbejder er mentor for
-CREATE OR ALTER PROCEDURE dbo.usp_Attendance_GetForMentor
+-- Fremmøde for elever i de klasser, som den indloggede medarbejder er studievejleder for
+CREATE OR ALTER PROCEDURE dbo.usp_Attendance_GetForCounselor
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -252,7 +257,7 @@ BEGIN
            TeamId, TeamName, TeamYear,
            AbsenceTypeId, AbsenceTypeName, Included
     FROM dbo.vAttendance
-    WHERE StudentId IN (SELECT StudentId FROM dbo.vMentorStudent)
+    WHERE StudentId IN (SELECT StudentId FROM dbo.vCounselorStudent)
     ORDER BY Date, LessonNumber, LastName, FirstName;
 END
 GO
