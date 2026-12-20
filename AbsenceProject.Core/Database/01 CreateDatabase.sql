@@ -55,7 +55,7 @@ CREATE TABLE dbo.EMPLOYEE_PERSON (                -- Medarbejder (Person)
     Employee_PersonId INT IDENTITY(1,1) NOT NULL,
     FirstName        NVARCHAR(50) NOT NULL,
     LastName         NVARCHAR(50) NOT NULL,
-    LoginName        NVARCHAR(128) NOT NULL,      -- SQL Servers loginnavn, fx "login_hanne". 128 tegn er det længste, et login kan være
+    LoginName        NVARCHAR(128) NOT NULL,      -- SQL Servers loginnavn, fx "login_line". 128 tegn er det længste, et login kan være
     CONSTRAINT PK_EmployeePerson PRIMARY KEY (Employee_PersonId),
     CONSTRAINT UQ_EmployeePerson_LoginName UNIQUE (LoginName)   -- et login hører kun til én medarbejder
 );
@@ -182,9 +182,9 @@ INSERT INTO dbo.STUDENT_PERSON (FirstName, LastName, SchoolClassId) VALUES
 
 -- LoginName skal være det samme som navnet på medarbejderens login på serveren (SUSER_SNAME())
 INSERT INTO dbo.EMPLOYEE_PERSON (FirstName, LastName, LoginName) VALUES
-(N'Hanne', N'Dahl', N'login_hanne');   -- Employee_PersonId 1, studievejleder
+(N'Line', N'Christensen', N'login_line');   -- Employee_PersonId 1, studievejleder
 
--- Hanne er studievejleder for 1.a og 1.b. 1.c har ingen studievejleder i testdata
+-- Line er studievejleder for 1.a og 1.b. 1.c har ingen studievejleder i testdata
 INSERT INTO dbo.EMPLOYEE_PERSON_SCHOOLCLASS (Employee_PersonId, SchoolClassId) VALUES
 (1, 1), (1, 2);
 

@@ -10,10 +10,10 @@ namespace AbsenceProject.UI.ViewModels;
 
 public class StudentViewModel : ViewModelBase
 {
-    private AbsenceService _absenceService;
     private static Calendar _calendar = CultureInfo.InvariantCulture.Calendar;
     private IStudentRepository _studentRepository;
-    
+    private IAttendanceRepository _attendanceRepository;
+
     private Student _selectedStudent;
     public Student SelectedStudent
     {
@@ -93,24 +93,24 @@ public class StudentViewModel : ViewModelBase
     
     public ICommand GoBackCommand { get; set; }
 
-    public StudentViewModel(Student student, AbsenceService absenceService, IStudentRepository studentRepository)
+    public StudentViewModel(Student student, IAttendanceRepository attendanceRepository, IStudentRepository studentRepository)
     {
         GoBackCommand = new RelayCommand(GoBack);
         
         _studentRepository = studentRepository;
+        _attendanceRepository = attendanceRepository;
         SelectedStudent = student;
-        _absenceService = absenceService;
         
-        WeeklyAbsenceViewModel = new WeeklyAbsenceBoxViewModel(student, absenceService);
-        StudentOverviewViewModel = new StudentAbsenceOverviewViewModel(student, absenceService);
-        LessonBoxLineViewModel1 = new LessonBoxLineViewModel(student, absenceService, 0);
-        LessonBoxLineViewModel2 = new LessonBoxLineViewModel(student, absenceService, 1);
-        LessonBoxLineViewModel3 = new LessonBoxLineViewModel(student, absenceService, 2);
-        LessonBoxLineViewModel4 = new LessonBoxLineViewModel(student, absenceService, 3);
+        WeeklyAbsenceViewModel = new WeeklyAbsenceBoxViewModel(student, _attendanceRepository);
+        StudentOverviewViewModel = new StudentAbsenceOverviewViewModel(student, _attendanceRepository);
+        LessonBoxLineViewModel1 = new LessonBoxLineViewModel(student, _attendanceRepository, 0);
+        LessonBoxLineViewModel2 = new LessonBoxLineViewModel(student, _attendanceRepository, 1);
+        LessonBoxLineViewModel3 = new LessonBoxLineViewModel(student, _attendanceRepository, 2);
+        LessonBoxLineViewModel4 = new LessonBoxLineViewModel(student, _attendanceRepository, 3);
     }
 
     public void GoBack(object? parameter)
     {
-        App.NavigationService.NavigateTo(new StudentListViewModel(_absenceService, _studentRepository));
+        App.NavigationService.NavigateTo(new StudentListViewModel(_attendanceRepository, _studentRepository));
     }
 }

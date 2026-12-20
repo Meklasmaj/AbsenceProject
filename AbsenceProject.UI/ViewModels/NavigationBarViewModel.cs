@@ -15,7 +15,6 @@ public class NavigationBarViewModel : ViewModelBase
 {
     private static IAttendanceRepository _attendanceRepository;
     private static IStudentRepository _studentRepository;
-    private static AbsenceService _absenceService;
     
     // Forbindelsen til databasen fra appsettings.json. Bruges, når de database-repositories oprettes
     public static string ConnectionString { get; private set; } = string.Empty;
@@ -104,16 +103,13 @@ public class NavigationBarViewModel : ViewModelBase
         
         _attendanceRepository = new DatabaseAttendanceRepository(ConnectionString);
         _studentRepository = new DatabaseStudentRepository(ConnectionString);
-        _absenceService = new AbsenceService(_studentRepository, _attendanceRepository);
     }
 
     // Switches current view
-    // Should switch to StudentListView, but this is placeholder for now.
     public void NavigateStudent(object parameter)
     {
-        // Sending a placeholder student since we should get this information from StudentListView
         App.NavigationService.NavigateTo(
-            new StudentListViewModel(_absenceService, _studentRepository));
+            new StudentListViewModel(_attendanceRepository, _studentRepository));
         ResetColors();
         Button2Color = Colors["HintBlueColor"];
     }

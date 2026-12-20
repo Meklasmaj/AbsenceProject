@@ -10,9 +10,9 @@ namespace AbsenceProject.UI.ViewModels;
 
 public class StudentListViewModel : ViewModelBase
 {
-    private AbsenceService _absenceService;
     private IStudentRepository _studentRepository;
-    
+    private IAttendanceRepository _attendanceRepository;
+
     private ObservableCollection<Student> _students = new ObservableCollection<Student>();
     public ObservableCollection<Student> Students
     {
@@ -36,10 +36,10 @@ public class StudentListViewModel : ViewModelBase
         }
     }
     
-    public StudentListViewModel(AbsenceService absenceService, IStudentRepository studentrpository)
+    public StudentListViewModel(IAttendanceRepository attendanceRepository, IStudentRepository studentRepository)
     {
-        _absenceService = absenceService;
-        _studentRepository = studentrpository;
+        _attendanceRepository = attendanceRepository;
+        _studentRepository = studentRepository;
         
         LoadAllStudents();
     }
@@ -56,6 +56,6 @@ public class StudentListViewModel : ViewModelBase
     
     public void GoToStudent()
     {
-        App.NavigationService.NavigateTo(new StudentViewModel(SelectedStudent, _absenceService, _studentRepository));
+        App.NavigationService.NavigateTo(new StudentViewModel(SelectedStudent, _attendanceRepository, _studentRepository));
     }
 }

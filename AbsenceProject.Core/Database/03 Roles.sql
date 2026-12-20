@@ -14,18 +14,18 @@ GO
 -- Studievejleder: elever i de klasser, man er studievejleder for
 ---------------------------------------------------------------------------
 
-IF DATABASE_PRINCIPAL_ID(N'rolle_studievejleder') IS NULL
-    CREATE ROLE rolle_studievejleder;
+IF DATABASE_PRINCIPAL_ID(N'role_advisor') IS NULL
+    CREATE ROLE role_advisor;
 GO
 
 -- Kun læse-procedures. De bruger vVisibleStudent, så studievejlederen kun ser eleverne i sine egne klasser.
 -- Add, Update og Remove til importen fra Lectio får rollen ikke lov til at køre
-GRANT EXECUTE ON dbo.usp_Student_GetAll TO rolle_studievejleder;
-GRANT EXECUTE ON dbo.usp_Student_GetById TO rolle_studievejleder;
-GRANT EXECUTE ON dbo.usp_Student_GetByClassName TO rolle_studievejleder;
-GRANT EXECUTE ON dbo.usp_Student_SearchByName TO rolle_studievejleder;
-GRANT EXECUTE ON dbo.usp_Attendance_GetAll TO rolle_studievejleder;
-GRANT EXECUTE ON dbo.usp_Attendance_GetById TO rolle_studievejleder;
-GRANT EXECUTE ON dbo.usp_Attendance_GetByStudentId TO rolle_studievejleder;
-GRANT EXECUTE ON dbo.usp_Employee_GetCurrent TO rolle_studievejleder;   -- så programmet kan vise, hvem der er logget ind
+GRANT EXECUTE ON dbo.usp_Student_GetAll TO role_advisor;
+GRANT EXECUTE ON dbo.usp_Student_GetById TO role_advisor;
+GRANT EXECUTE ON dbo.usp_Student_GetByClassName TO role_advisor;
+GRANT EXECUTE ON dbo.usp_Student_SearchByName TO role_advisor;
+GRANT EXECUTE ON dbo.usp_Attendance_GetAll TO role_advisor;
+GRANT EXECUTE ON dbo.usp_Attendance_GetById TO role_advisor;
+GRANT EXECUTE ON dbo.usp_Attendance_GetByStudentId TO role_advisor;
+GRANT EXECUTE ON dbo.usp_Employee_GetCurrent TO role_advisor;   -- så programmet kan vise, hvem der er logget ind
 GO

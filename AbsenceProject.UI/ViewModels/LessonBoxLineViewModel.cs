@@ -1,12 +1,13 @@
-﻿using AbsenceProject.Core.Models;
+﻿using AbsenceProject.Core.Interfaces;
+using AbsenceProject.Core.Models;
 using AbsenceProject.Core.Services;
 
 namespace AbsenceProject.UI.ViewModels;
 
 public class LessonBoxLineViewModel : ViewModelBase
 {
-    private AbsenceService _absenceService;
-    
+    private IAttendanceRepository _attendanceRepository;
+
     private Student _selectedStudent;
     public Student SelectedStudent
     {
@@ -36,18 +37,18 @@ public class LessonBoxLineViewModel : ViewModelBase
         }
     }
     
-    public LessonBoxLineViewModel(Student student, AbsenceService absenceService, int index)
+    public LessonBoxLineViewModel(Student student, IAttendanceRepository attendanceRepository, int index)
     {
         SelectedStudent = student;
-        _absenceService = absenceService;
-        
+        _attendanceRepository = attendanceRepository;
+
         GetLessons(index);
     }
 
     public void GetLessons(int index)
     {
         (Row1["Date"], Row1["Lesson"], Row1["Subject"], Row1["Type"]) =
-            _absenceService.FetchLessonDetails(SelectedStudent, index);
+            AbsenceService.FetchLessonDetails(SelectedStudent, index, _attendanceRepository);
         Row1["TypeColor"] = Row1["Type"] == "Fravær" ? Colors["PrimaryRedText"] : Colors["PrimaryGreenText"];
     }
 }

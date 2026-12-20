@@ -1,11 +1,13 @@
-﻿using AbsenceProject.Core.Models;
+﻿using AbsenceProject.Core.Interfaces;
+using AbsenceProject.Core.Models;
 using AbsenceProject.Core.Services;
 
 namespace AbsenceProject.UI.ViewModels;
 
 public class StudentAbsenceOverviewViewModel : ViewModelBase
 {
-    private AbsenceService _absenceService;
+
+    private IAttendanceRepository _attendanceRepository;
     
     private Student _selectedStudent;
     public Student SelectedStudent
@@ -207,9 +209,9 @@ public class StudentAbsenceOverviewViewModel : ViewModelBase
         }
     }
 
-    public StudentAbsenceOverviewViewModel(Student student, AbsenceService absenceService)
+    public StudentAbsenceOverviewViewModel(Student student, IAttendanceRepository attendanceRepository)
     {
-        _absenceService = absenceService;
+        _attendanceRepository = attendanceRepository;
         SelectedStudent = student;
         
         GetAbsence();
@@ -221,7 +223,7 @@ public class StudentAbsenceOverviewViewModel : ViewModelBase
         DateOnly startDate = new DateOnly(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day);
         DateOnly endDate = startDate;
         startDate = startDate.AddMonths(-4);
-        (AccumulatedAbsence, TotalAbsence, AbsenceLessons) = _absenceService.CalculateAbsence(
-            SelectedStudent, startDate, endDate);
+        (AccumulatedAbsence, TotalAbsence, AbsenceLessons) = AbsenceService.CalculateAbsence(
+            SelectedStudent, startDate, endDate, _attendanceRepository);
     }
 }
