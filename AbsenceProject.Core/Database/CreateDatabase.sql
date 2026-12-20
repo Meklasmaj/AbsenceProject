@@ -211,55 +211,55 @@ INSERT INTO dbo.STUDENT_PERSON_TEAM (Student_PersonId, TeamId) VALUES
 GO
 
 ---------------------------------------------------------------------------
--- Lektioner: 4 lektioner hver hverdag i fire uger, fra 17. august til 11. september 2026
+-- Lektioner: 4 lektioner hver hverdag i fire uger, fra 23. november til 18. december 2026
 ---------------------------------------------------------------------------
 
 -- Den første uge. Hver linje er ét tidspunkt, hvor A-, B- og C-holdet i samme fag har lektion.
 -- Holdene i et fag ligger samtidig, så en elev aldrig har to lektioner på samme tid, uanset hvilke hold eleven går på
 INSERT INTO dbo.LESSON (TeamId, Date, StartTime, EndTime, LessonNumber) VALUES
 -- Mandag
-(1, '2026-08-17', '08:15', '09:45', 1), (2, '2026-08-17', '08:15', '09:45', 1), (3, '2026-08-17', '08:15', '09:45', 1),
-(4, '2026-08-17', '10:00', '11:30', 2), (5, '2026-08-17', '10:00', '11:30', 2), (6, '2026-08-17', '10:00', '11:30', 2),
-(7, '2026-08-17', '12:00', '13:30', 3), (8, '2026-08-17', '12:00', '13:30', 3), (9, '2026-08-17', '12:00', '13:30', 3),
-(10, '2026-08-17', '13:45', '15:15', 4), (11, '2026-08-17', '13:45', '15:15', 4), (12, '2026-08-17', '13:45', '15:15', 4),
+(1, '2026-11-23', '08:15', '09:45', 1), (2, '2026-11-23', '08:15', '09:45', 1), (3, '2026-11-23', '08:15', '09:45', 1),
+(4, '2026-11-23', '10:00', '11:30', 2), (5, '2026-11-23', '10:00', '11:30', 2), (6, '2026-11-23', '10:00', '11:30', 2),
+(7, '2026-11-23', '12:00', '13:30', 3), (8, '2026-11-23', '12:00', '13:30', 3), (9, '2026-11-23', '12:00', '13:30', 3),
+(10, '2026-11-23', '13:45', '15:15', 4), (11, '2026-11-23', '13:45', '15:15', 4), (12, '2026-11-23', '13:45', '15:15', 4),
 -- Tirsdag
-(4, '2026-08-18', '08:15', '09:45', 1), (5, '2026-08-18', '08:15', '09:45', 1), (6, '2026-08-18', '08:15', '09:45', 1),
-(7, '2026-08-18', '10:00', '11:30', 2), (8, '2026-08-18', '10:00', '11:30', 2), (9, '2026-08-18', '10:00', '11:30', 2),
-(10, '2026-08-18', '12:00', '13:30', 3), (11, '2026-08-18', '12:00', '13:30', 3), (12, '2026-08-18', '12:00', '13:30', 3),
-(1, '2026-08-18', '13:45', '15:15', 4), (2, '2026-08-18', '13:45', '15:15', 4), (3, '2026-08-18', '13:45', '15:15', 4),
+(4, '2026-11-24', '08:15', '09:45', 1), (5, '2026-11-24', '08:15', '09:45', 1), (6, '2026-11-24', '08:15', '09:45', 1),
+(7, '2026-11-24', '10:00', '11:30', 2), (8, '2026-11-24', '10:00', '11:30', 2), (9, '2026-11-24', '10:00', '11:30', 2),
+(10, '2026-11-24', '12:00', '13:30', 3), (11, '2026-11-24', '12:00', '13:30', 3), (12, '2026-11-24', '12:00', '13:30', 3),
+(1, '2026-11-24', '13:45', '15:15', 4), (2, '2026-11-24', '13:45', '15:15', 4), (3, '2026-11-24', '13:45', '15:15', 4),
 -- Onsdag
-(7, '2026-08-19', '08:15', '09:45', 1), (8, '2026-08-19', '08:15', '09:45', 1), (9, '2026-08-19', '08:15', '09:45', 1),
-(10, '2026-08-19', '10:00', '11:30', 2), (11, '2026-08-19', '10:00', '11:30', 2), (12, '2026-08-19', '10:00', '11:30', 2),
-(1, '2026-08-19', '12:00', '13:30', 3), (2, '2026-08-19', '12:00', '13:30', 3), (3, '2026-08-19', '12:00', '13:30', 3),
-(4, '2026-08-19', '13:45', '15:15', 4), (5, '2026-08-19', '13:45', '15:15', 4), (6, '2026-08-19', '13:45', '15:15', 4),
+(7, '2026-11-25', '08:15', '09:45', 1), (8, '2026-11-25', '08:15', '09:45', 1), (9, '2026-11-25', '08:15', '09:45', 1),
+(10, '2026-11-25', '10:00', '11:30', 2), (11, '2026-11-25', '10:00', '11:30', 2), (12, '2026-11-25', '10:00', '11:30', 2),
+(1, '2026-11-25', '12:00', '13:30', 3), (2, '2026-11-25', '12:00', '13:30', 3), (3, '2026-11-25', '12:00', '13:30', 3),
+(4, '2026-11-25', '13:45', '15:15', 4), (5, '2026-11-25', '13:45', '15:15', 4), (6, '2026-11-25', '13:45', '15:15', 4),
 -- Torsdag
-(10, '2026-08-20', '08:15', '09:45', 1), (11, '2026-08-20', '08:15', '09:45', 1), (12, '2026-08-20', '08:15', '09:45', 1),
-(1, '2026-08-20', '10:00', '11:30', 2), (2, '2026-08-20', '10:00', '11:30', 2), (3, '2026-08-20', '10:00', '11:30', 2),
-(4, '2026-08-20', '12:00', '13:30', 3), (5, '2026-08-20', '12:00', '13:30', 3), (6, '2026-08-20', '12:00', '13:30', 3),
-(7, '2026-08-20', '13:45', '15:15', 4), (8, '2026-08-20', '13:45', '15:15', 4), (9, '2026-08-20', '13:45', '15:15', 4),
+(10, '2026-11-26', '08:15', '09:45', 1), (11, '2026-11-26', '08:15', '09:45', 1), (12, '2026-11-26', '08:15', '09:45', 1),
+(1, '2026-11-26', '10:00', '11:30', 2), (2, '2026-11-26', '10:00', '11:30', 2), (3, '2026-11-26', '10:00', '11:30', 2),
+(4, '2026-11-26', '12:00', '13:30', 3), (5, '2026-11-26', '12:00', '13:30', 3), (6, '2026-11-26', '12:00', '13:30', 3),
+(7, '2026-11-26', '13:45', '15:15', 4), (8, '2026-11-26', '13:45', '15:15', 4), (9, '2026-11-26', '13:45', '15:15', 4),
 -- Fredag
-(1, '2026-08-21', '08:15', '09:45', 1), (2, '2026-08-21', '08:15', '09:45', 1), (3, '2026-08-21', '08:15', '09:45', 1),
-(7, '2026-08-21', '10:00', '11:30', 2), (8, '2026-08-21', '10:00', '11:30', 2), (9, '2026-08-21', '10:00', '11:30', 2),
-(4, '2026-08-21', '12:00', '13:30', 3), (5, '2026-08-21', '12:00', '13:30', 3), (6, '2026-08-21', '12:00', '13:30', 3),
-(10, '2026-08-21', '13:45', '15:15', 4), (11, '2026-08-21', '13:45', '15:15', 4), (12, '2026-08-21', '13:45', '15:15', 4);
+(1, '2026-11-27', '08:15', '09:45', 1), (2, '2026-11-27', '08:15', '09:45', 1), (3, '2026-11-27', '08:15', '09:45', 1),
+(7, '2026-11-27', '10:00', '11:30', 2), (8, '2026-11-27', '10:00', '11:30', 2), (9, '2026-11-27', '10:00', '11:30', 2),
+(4, '2026-11-27', '12:00', '13:30', 3), (5, '2026-11-27', '12:00', '13:30', 3), (6, '2026-11-27', '12:00', '13:30', 3),
+(10, '2026-11-27', '13:45', '15:15', 4), (11, '2026-11-27', '13:45', '15:15', 4), (12, '2026-11-27', '13:45', '15:15', 4);
 
 -- De næste tre uger har samme skema:
--- SELECT vælger alle rækker fra den første uge (WHERE Date <= '2026-08-21')
+-- SELECT vælger alle rækker fra den første uge (WHERE Date <= '2026-11-27')
 -- og DATEADD(DAY, 7, Date) lægger 7, 14 og 21 dage til datoerne.
 INSERT INTO dbo.LESSON (TeamId, Date, StartTime, EndTime, LessonNumber)
 SELECT TeamId, DATEADD(DAY, 7, Date), StartTime, EndTime, LessonNumber
 FROM dbo.LESSON
-WHERE Date <= '2026-08-21';
+WHERE Date <= '2026-11-27';
 
 INSERT INTO dbo.LESSON (TeamId, Date, StartTime, EndTime, LessonNumber)
 SELECT TeamId, DATEADD(DAY, 14, Date), StartTime, EndTime, LessonNumber
 FROM dbo.LESSON
-WHERE Date <= '2026-08-21';
+WHERE Date <= '2026-11-27';
 
 INSERT INTO dbo.LESSON (TeamId, Date, StartTime, EndTime, LessonNumber)
 SELECT TeamId, DATEADD(DAY, 21, Date), StartTime, EndTime, LessonNumber
 FROM dbo.LESSON
-WHERE Date <= '2026-08-21';
+WHERE Date <= '2026-11-27';
 GO
 
 ---------------------------------------------------------------------------
@@ -278,44 +278,44 @@ JOIN dbo.LESSON l ON l.TeamId = spt.TeamId;
 -- Anna: syg en hel dag
 UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 1
 WHERE Student_PersonId = 1
-  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-08-24');
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-11-30');
 
 -- Mads: syg to dage
 UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 1
 WHERE Student_PersonId = 2
-  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date IN ('2026-09-02', '2026-09-03'));
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date IN ('2026-12-09', '2026-12-10'));
 
 -- Oliver: kommer for sent til første lektion hver mandag (halv lektion, ingen årsag)
 UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 0.5, AbsenceTypeId = NULL
 WHERE Student_PersonId = 4
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON
                    WHERE LessonNumber = 1
-                     AND Date IN ('2026-08-17', '2026-08-24', '2026-08-31', '2026-09-07'));
+                     AND Date IN ('2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14'));
 
 -- Oliver: mangler i de to sidste lektioner hver fredag (ingen årsag)
 UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = NULL
 WHERE Student_PersonId = 4
   AND LessonId IN (SELECT LessonId FROM dbo.LESSON
                    WHERE LessonNumber IN (3, 4)
-                     AND Date IN ('2026-08-21', '2026-08-28', '2026-09-04', '2026-09-11'));
+                     AND Date IN ('2026-11-27', '2026-12-04', '2026-12-11', '2026-12-18'));
 
 -- Emma: fri en hel dag af private grunde
 UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 2
 WHERE Student_PersonId = 5
-  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-08-28');
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-12-04');
 
 -- Noah: syg en hel uge
 UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 1
 WHERE Student_PersonId = 8
-  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date BETWEEN '2026-08-31' AND '2026-09-04');
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date BETWEEN '2026-12-07' AND '2026-12-11');
 
 -- William: går midt i sidste lektion en enkelt dag af private grunde (halv lektion)
 UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 0.5, AbsenceTypeId = 2
 WHERE Student_PersonId = 10
-  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-08-25' AND LessonNumber = 4);
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-12-01' AND LessonNumber = 4);
 
 -- Hele 1.c: på ekskursion en hel dag (tæller ikke med i fraværet)
 UPDATE dbo.ATTENDANCE SET Status = 'Absent', AbsenceRate = 1, AbsenceTypeId = 3
 WHERE Student_PersonId IN (9, 10, 11, 12)
-  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-09-10');
+  AND LessonId IN (SELECT LessonId FROM dbo.LESSON WHERE Date = '2026-12-17');
 GO
