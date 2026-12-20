@@ -156,15 +156,18 @@ public class StudentAbsenceOverviewViewModel : ViewModelBase
         get => _accumulatedAbsence;
         set
         {
-            if (int.Parse(value) >= 15)
+            if (int.TryParse(value, out int num))
             {
-                AbsenceBoxColor1 = Colors["PrimaryRedColor"];
-                AbsenceBox1TextPrimary =  Colors["PrimaryRedText"];
-                AbsenceBox1TextSecondary =  Colors["SecondaryRedText"];
-                AbsenceBox1TextTertiary =  Colors["SecondaryRedText"];
+                if (num >= 15)
+                {
+                    AbsenceBoxColor1 = Colors["PrimaryRedColor"];
+                    AbsenceBox1TextPrimary =  Colors["PrimaryRedText"];
+                    AbsenceBox1TextSecondary =  Colors["SecondaryRedText"];
+                    AbsenceBox1TextTertiary =  Colors["SecondaryRedText"];
+                }
+                _accumulatedAbsence = value;
+                OnPropertyChanged();
             }
-            _accumulatedAbsence = value;
-            OnPropertyChanged();
         }
     }
     
@@ -174,19 +177,22 @@ public class StudentAbsenceOverviewViewModel : ViewModelBase
         get => _totalAbsence;
         set
         {
-            if (int.Parse(value) >= 15)
+            if (int.TryParse(value, out int num))
             {
-                AbsenceBoxColor2 = Colors["PrimaryRedColor"];
-                AbsenceBox2TextPrimary =  Colors["PrimaryRedText"];
-                AbsenceBox2TextSecondary =  Colors["SecondaryRedText"];
-                AbsenceBox2TextTertiary =  Colors["SecondaryRedText"];
-                AbsenceBoxColor3 = Colors["PrimaryRedColor"];
-                AbsenceBox3TextPrimary =  Colors["PrimaryRedText"];
-                AbsenceBox3TextSecondary =  Colors["SecondaryRedText"];
-                AbsenceBox3TextTertiary =  Colors["SecondaryRedText"];
+                if (num >= 15)
+                {
+                    AbsenceBoxColor2 = Colors["PrimaryRedColor"];
+                    AbsenceBox2TextPrimary =  Colors["PrimaryRedText"];
+                    AbsenceBox2TextSecondary =  Colors["SecondaryRedText"];
+                    AbsenceBox2TextTertiary =  Colors["SecondaryRedText"];
+                    AbsenceBoxColor3 = Colors["PrimaryRedColor"];
+                    AbsenceBox3TextPrimary =  Colors["PrimaryRedText"];
+                    AbsenceBox3TextSecondary =  Colors["SecondaryRedText"];
+                    AbsenceBox3TextTertiary =  Colors["SecondaryRedText"];
+                }
+                _totalAbsence = value;
+                OnPropertyChanged();
             }
-            _totalAbsence = value;
-            OnPropertyChanged();
         }
     }
 

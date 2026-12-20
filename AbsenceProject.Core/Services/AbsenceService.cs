@@ -32,22 +32,25 @@ public class AbsenceService
                 periodAttendances.Add(attendance);
             }
             
-            if (attendance.Status == AttendanceStatus.Absent && attendance.AbsenceType.IsIncluded)
+            if (attendance.Status == AttendanceStatus.Absent && attendance.AbsenceType != null)
             {
-                // Adds absence in a set timeframe
-                if (attendance.Lesson.Date >= startDate &&
-                    attendance.Lesson.Date <= endDate)
+                if (attendance.AbsenceType.IsIncluded)
                 {
-                    periodAbsentCount++;
-                }
-                
-                // Adds every absence
-                totalAbsentCount++;
+                    // Adds absence in a set timeframe
+                    if (attendance.Lesson.Date >= startDate &&
+                        attendance.Lesson.Date <= endDate)
+                    {
+                        periodAbsentCount += attendance.AbsenceRate ?? 0;
+                    }
+                    
+                    // Adds every absence
+                    totalAbsentCount += attendance.AbsenceRate ?? 0;
 
-                // Adds unique absent lessons
-                if (!lessons.Contains(attendance.Lesson))
-                {
-                    lessons.Add(attendance.Lesson);
+                    // Adds unique absent lessons
+                    if (!lessons.Contains(attendance.Lesson))
+                    {
+                        lessons.Add(attendance.Lesson);
+                    }
                 }
             }
             
@@ -68,9 +71,12 @@ public class AbsenceService
         {
             if (attendance.Lesson.Date >= startDate && attendance.Lesson.Date <= endDate)
             {
-                if (attendance.Status == AttendanceStatus.Absent && attendance.AbsenceType.IsIncluded)
+                if (attendance.Status == AttendanceStatus.Absent && attendance.AbsenceType != null)
                 {
-                    weekAbsentCount++;
+                    if (attendance.AbsenceType.IsIncluded)
+                    {
+                        weekAbsentCount += attendance.AbsenceRate ?? 0;
+                    }
                 }
                
                 weekAttendances.Add(attendance);
