@@ -14,9 +14,19 @@ namespace AbsenceProject.Core.Repositories
         private int _nextId = 1; // Svarer til IDENTITY(1,1) i databasen
         private readonly HashSet<int> _counselorClassIds = new HashSet<int>(); // Klasser, som den "indloggede" studievejleder er studievejleder for
 
+        // Fremmøde for de elever, den "indloggede" må se. Svarer til JOIN på vVisibleStudent i vAttendance.
+        // Uden klasser opfører repository sig som administratoren og viser alt fremmøde
+        private IEnumerable<Attendance> VisibleAttendances()
+        {
+            if (_counselorClassIds.Count == 0)
+                return _attendances;
+
+            return _attendances.Where(a => a.Student.SchoolClass != null && _counselorClassIds.Contains(a.Student.SchoolClass.SchoolClassId));
+        }
+
         public List<Attendance> GetAll()
         {
-            return _attendances
+            return VisibleAttendances()
                 .OrderBy(a => a.Lesson.Date)
                 .ThenBy(a => a.Lesson.LessonNumber)
                 .ThenBy(a => a.Student.LastName, DanishComparer)
@@ -24,32 +34,24 @@ namespace AbsenceProject.Core.Repositories
                 .ToList();
         }
 
-        // Returnerer null, hvis fremmødet ikke findes
+        // Returnerer null, hvis fremmødet ikke findes eller ikke må ses
         public Attendance? GetById(int id)
         {
-            return _attendances.FirstOrDefault(a => a.AttendanceId == id);
+            return VisibleAttendances().FirstOrDefault(a => a.AttendanceId == id);
         }
 
-        // Alt fremmøde for én elev, sorteret efter dato og lektion. Tom liste, hvis eleven ikke findes
+        // Alt fremmøde for én elev, sorteret efter dato og lektion. Tom liste, hvis eleven ikke findes eller ikke må ses
         public List<Attendance> GetByStudentId(int studentId)
         {
-            return _attendances
+            return VisibleAttendances()
                 .Where(a => a.Student.StudentId == studentId)
                 .OrderBy(a => a.Lesson.Date)
                 .ThenBy(a => a.Lesson.LessonNumber)
                 .ToList();
         }
 
-        // Svarer til usp_Attendance_GetForCounselor. Sorteret ligesom GetAll
-        public List<Attendance> GetForCounselor()
-        {
-            return GetAll()
-                .Where(a => a.Student.SchoolClass != null && _counselorClassIds.Contains(a.Student.SchoolClass.SchoolClassId))
-                .ToList();
-        }
-
-        // Gør den "indloggede" studievejleder til studievejleder for klassen, så fremmødet for klassens elever
-        // kommer med i GetForCounselor. Findes ikke i IAttendanceRepository, fordi det kun bruges til testdata
+        // Gør den "indloggede" til studievejleder for klassen, så GetAll osv. kun viser fremmøde for klassens elever.
+        // Findes ikke i IAttendanceRepository, fordi det kun bruges til testdata
         public void AddCounselorClass(int schoolClassId)
         {
             _counselorClassIds.Add(schoolClassId);
@@ -75,7 +77,7 @@ namespace AbsenceProject.Core.Repositories
         {
             CheckAbsence(attendance);
 
-            var existing = GetById(attendance.AttendanceId);
+            var existing = _attendances.FirstOrDefault(a => a.AttendanceId == attendance.AttendanceId); // Update og Remove er kun til administratoren, så der filtreres ikke
             if (existing == null)
                 throw new KeyNotFoundException("Fremmødet findes ikke.");
 
@@ -86,7 +88,7 @@ namespace AbsenceProject.Core.Repositories
 
         public void Remove(int id)
         {
-            var existing = GetById(id);
+            var existing = _attendances.FirstOrDefault(a => a.AttendanceId == id);
             if (existing == null)
                 throw new KeyNotFoundException("Fremmødet findes ikke.");
 

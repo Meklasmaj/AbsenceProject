@@ -3,8 +3,10 @@
 USE AbsenceDB;
 GO
 
--- Sletter mentor-view og -procedures fra en tidligere version af scriptet. De bruger en kolonne, der ikke findes mere
-DROP PROCEDURE IF EXISTS dbo.usp_Student_GetForMentor, dbo.usp_Attendance_GetForMentor;
+-- Sletter view og procedures fra tidligere versioner af scriptet. Mentor-delene bruger en kolonne, der ikke
+-- findes mere, og GetForCounselor-procedurerne er erstattet af vVisibleStudent i de almindelige procedures
+DROP PROCEDURE IF EXISTS dbo.usp_Student_GetForMentor, dbo.usp_Attendance_GetForMentor,
+                         dbo.usp_Student_GetForCounselor, dbo.usp_Attendance_GetForCounselor;
 DROP VIEW IF EXISTS dbo.vMentorStudent;
 GO
 
@@ -12,8 +14,8 @@ GO
 -- Views
 ---------------------------------------------------------------------------
 
--- Elev sammen med klasse og uddannelse (INNER JOIN). Bruges af alle procedures, der læser elever,
--- så JOIN og kolonnenavne kun står ét sted
+-- Elev sammen med klasse og uddannelse (INNER JOIN). Bruges af de andre views, så JOIN og kolonnenavne
+-- kun står ét sted
 CREATE OR ALTER VIEW dbo.vStudent
 AS
 SELECT s.Student_PersonId AS StudentId, s.FirstName, s.LastName,
@@ -36,10 +38,23 @@ JOIN dbo.EMPLOYEE_PERSON e ON e.Employee_PersonId = ec.Employee_PersonId
 WHERE e.LoginName = SUSER_SNAME();
 GO
 
+-- De elever, som den indloggede bruger må se. Alle procedures, der læser elever eller fremmøde, bruger dette view,
+-- så GetAll, GetById osv. automatisk giver det rigtige for hver rolle, uden at programmet skal tjekke rollen.
+-- En ny rolle, fx underviser, tilføjes med en ekstra OR-linje her og GRANT i Roles.sql
+CREATE OR ALTER VIEW dbo.vVisibleStudent
+AS
+SELECT s.StudentId, s.FirstName, s.LastName, s.SchoolClassId, s.ClassName, s.ClassYear,
+       s.EducationId, s.EducationType, s.EducationStartDate, s.EducationEndDate
+FROM dbo.vStudent s
+WHERE IS_MEMBER(N'db_owner') = 1                                      -- administratoren, der kører scriptene: alle elever
+   OR s.StudentId IN (SELECT StudentId FROM dbo.vCounselorStudent);   -- studievejleder: elever i egne klasser
+GO
+
 ---------------------------------------------------------------------------
 -- Stored procedures: læsning
 ---------------------------------------------------------------------------
 
+-- Alle læse-procedures bruger vVisibleStudent, så den indloggede kun ser sine egne elever
 CREATE OR ALTER PROCEDURE dbo.usp_Student_GetAll
 AS
 BEGIN
@@ -47,7 +62,7 @@ BEGIN
 
     SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
     EducationType, EducationStartDate, EducationEndDate
-    FROM dbo.vStudent -- Bruger student-view som kilde
+    FROM dbo.vVisibleStudent
     ORDER BY LastName, FirstName;
 END
 GO
@@ -60,7 +75,7 @@ BEGIN
 
     SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
     EducationType, EducationStartDate, EducationEndDate
-    FROM dbo.vStudent
+    FROM dbo.vVisibleStudent
     WHERE StudentId = @StudentId;
 END
 GO
@@ -73,7 +88,7 @@ BEGIN
 
     SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
     EducationType, EducationStartDate, EducationEndDate
-    FROM dbo.vStudent
+    FROM dbo.vVisibleStudent
     WHERE ClassName = @ClassName
     ORDER BY LastName, FirstName;
 END
@@ -87,22 +102,9 @@ BEGIN
 
     SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
     EducationType, EducationStartDate, EducationEndDate
-    FROM dbo.vStudent
+    FROM dbo.vVisibleStudent
     WHERE FirstName + N' ' + LastName LIKE N'%' + @SearchText + N'%'   -- % wildcard til LIKE
     ORDER BY FirstName, LastName;
-END
-GO
-
--- Ingen parameter: viewet finder selv den indloggede studievejleders elever, så man ikke kan bede om andre elever
-CREATE OR ALTER PROCEDURE dbo.usp_Student_GetForCounselor
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    SELECT StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear, EducationId,
-    EducationType, EducationStartDate, EducationEndDate
-    FROM dbo.vCounselorStudent
-    ORDER BY LastName, FirstName;
 END
 GO
 
@@ -173,7 +175,8 @@ GO
 ---------------------------------------------------------------------------
 
 -- Fremmøde sammen med elev, klasse, uddannelse, lektion, hold og fraværstype.
--- LEFT JOIN på ABSENCETYPE, fordi AbsenceTypeId kan være NULL. Med INNER JOIN ville de rækker mangle
+-- LEFT JOIN på ABSENCETYPE, fordi AbsenceTypeId kan være NULL. Med INNER JOIN ville de rækker mangle.
+-- JOIN på vVisibleStudent, så fremmødet kun omfatter de elever, den indloggede må se
 CREATE OR ALTER VIEW dbo.vAttendance
 AS
 SELECT a.AttendanceId, a.Status, a.AbsenceRate,
@@ -183,7 +186,7 @@ SELECT a.AttendanceId, a.Status, a.AbsenceRate,
        t.TeamId, t.Name AS TeamName, t.Year AS TeamYear,
        ty.AbsenceTypeId, ty.Name AS AbsenceTypeName, ty.Included
 FROM dbo.ATTENDANCE a
-JOIN dbo.vStudent s ON s.StudentId = a.Student_PersonId
+JOIN dbo.vVisibleStudent s ON s.StudentId = a.Student_PersonId
 JOIN dbo.LESSON l ON l.LessonId = a.LessonId
 JOIN dbo.TEAM t ON t.TeamId = l.TeamId
 LEFT JOIN dbo.ABSENCETYPE ty ON ty.AbsenceTypeId = a.AbsenceTypeId;
@@ -204,7 +207,7 @@ BEGIN
            LessonId, Date, StartTime, EndTime, LessonNumber,
            TeamId, TeamName, TeamYear,
            AbsenceTypeId, AbsenceTypeName, Included
-    FROM dbo.vAttendance -- Bruger attendance-view som kilde
+    FROM dbo.vAttendance -- Bruger attendance-view som kilde. Viewet viser kun de elever, den indloggede må se
     ORDER BY Date, LessonNumber, LastName, FirstName;
 END
 GO
@@ -241,24 +244,6 @@ BEGIN
     FROM dbo.vAttendance
     WHERE StudentId = @StudentId
     ORDER BY Date, LessonNumber;
-END
-GO
-
--- Fremmøde for elever i de klasser, som den indloggede medarbejder er studievejleder for
-CREATE OR ALTER PROCEDURE dbo.usp_Attendance_GetForCounselor
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    SELECT AttendanceId, Status, AbsenceRate,
-           StudentId, FirstName, LastName, SchoolClassId, ClassName, ClassYear,
-           EducationId, EducationType, EducationStartDate, EducationEndDate,
-           LessonId, Date, StartTime, EndTime, LessonNumber,
-           TeamId, TeamName, TeamYear,
-           AbsenceTypeId, AbsenceTypeName, Included
-    FROM dbo.vAttendance
-    WHERE StudentId IN (SELECT StudentId FROM dbo.vCounselorStudent)
-    ORDER BY Date, LessonNumber, LastName, FirstName;
 END
 GO
 

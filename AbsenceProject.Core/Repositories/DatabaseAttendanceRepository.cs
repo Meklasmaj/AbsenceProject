@@ -14,6 +14,7 @@ namespace AbsenceProject.Core.Repositories
             _connectionString = connectionString;
         }
 
+        // Databasen returnerer kun fremmøde for de elever, den indloggede bruger må se (vVisibleStudent), så der er intet rolle-tjek her
         public List<Attendance> GetAll()
         {
             using var connection = new SqlConnection(_connectionString); // using: Dispose() kaldes når var ikke er i scope længere.
@@ -43,18 +44,6 @@ namespace AbsenceProject.Core.Repositories
             using var command = new SqlCommand("dbo.usp_Attendance_GetByStudentId", connection);
             command.CommandType = CommandType.StoredProcedure;
             command.Parameters.Add("@StudentId", SqlDbType.Int).Value = studentId;
-
-            connection.Open();
-            return ReadAttendances(command);
-        }
-
-        // Ingen parameter: proceduren finder selv den indloggede studievejleder via SUSER_SNAME().
-        // Det er den eneste fremmøde-procedure, som rolle_studievejleder har adgang til
-        public List<Attendance> GetForCounselor()
-        {
-            using var connection = new SqlConnection(_connectionString);
-            using var command = new SqlCommand("dbo.usp_Attendance_GetForCounselor", connection);
-            command.CommandType = CommandType.StoredProcedure;
 
             connection.Open();
             return ReadAttendances(command);

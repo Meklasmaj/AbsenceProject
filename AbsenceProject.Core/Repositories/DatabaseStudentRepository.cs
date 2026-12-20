@@ -14,6 +14,7 @@ namespace AbsenceProject.Core.Repositories
             _connectionString = connectionString;
         }
 
+        // Databasen returnerer kun de elever, den indloggede bruger må se (vVisibleStudent), så der er intet rolle-tjek her
         public List<Student> GetAll()
         {
             using var connection = new SqlConnection(_connectionString); // using: Dispose() kaldes når var ikke er i scope længere.
@@ -53,18 +54,6 @@ namespace AbsenceProject.Core.Repositories
             using var command = new SqlCommand("dbo.usp_Student_SearchByName", connection);
             command.CommandType = CommandType.StoredProcedure;
             command.Parameters.Add("@SearchText", SqlDbType.NVarChar, 101).Value = searchText; // % wildcard til LIKE tilføjes i proceduren
-
-            connection.Open();
-            return ReadStudents(command);
-        }
-
-        // Ingen parameter: proceduren finder selv den indloggede studievejleder via SUSER_SNAME().
-        // Det er den eneste elev-procedure, som rolle_studievejleder har adgang til
-        public List<Student> GetForCounselor()
-        {
-            using var connection = new SqlConnection(_connectionString);
-            using var command = new SqlCommand("dbo.usp_Student_GetForCounselor", connection);
-            command.CommandType = CommandType.StoredProcedure;
 
             connection.Open();
             return ReadStudents(command);
