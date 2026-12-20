@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using AbsenceProject.Core.Interfaces;
@@ -6,14 +7,18 @@ using AbsenceProject.Core.Models;
 using AbsenceProject.Core.Repositories;
 using AbsenceProject.Core.Services;
 using AbsenceProject.UI.Services;
+using Microsoft.Extensions.Configuration;
 
 namespace AbsenceProject.UI.ViewModels;
 
 public class NavigationBarViewModel : ViewModelBase
 {
-    private static InMemoryAttendanceRepository _attendanceRepository = new InMemoryAttendanceRepository();
-    private static InMemoryStudentRepository _studentRepository = new InMemoryStudentRepository(_attendanceRepository);
-    private static AbsenceService _absenceService = new AbsenceService(_studentRepository, _attendanceRepository);
+    private static IAttendanceRepository _attendanceRepository;
+    private static IStudentRepository _studentRepository;
+    private static AbsenceService _absenceService;
+    
+    // Forbindelsen til databasen fra appsettings.json. Bruges, når de database-repositories oprettes
+    public static string ConnectionString { get; private set; } = string.Empty;
 
     // Button colors is the background color of the button
     private string _button1Color = Colors["PrimaryColor"];
@@ -88,7 +93,18 @@ public class NavigationBarViewModel : ViewModelBase
     public NavigationBarViewModel()
     {
         NavigateStudentCommand = new RelayCommand(NavigateStudent);
-        InMemoryTestData.Fill(_studentRepository, _attendanceRepository);
+        
+        var connectionString = ReadConnectionString();
+        if (connectionString == null)
+        {
+            Environment.Exit(0); // Programmet kan ikke bruges uden en database
+            return;
+        }
+        ConnectionString = connectionString;
+        
+        _attendanceRepository = new DatabaseAttendanceRepository(ConnectionString);
+        _studentRepository = new DatabaseStudentRepository(ConnectionString);
+        _absenceService = new AbsenceService(_studentRepository, _attendanceRepository);
     }
 
     // Switches current view
@@ -97,7 +113,7 @@ public class NavigationBarViewModel : ViewModelBase
     {
         // Sending a placeholder student since we should get this information from StudentListView
         App.NavigationService.NavigateTo(
-            new StudentListViewModel(_absenceService, _studentRepository.GetAll().ToList()));
+            new StudentListViewModel(_absenceService, _studentRepository));
         ResetColors();
         Button2Color = Colors["HintBlueColor"];
     }
@@ -110,5 +126,33 @@ public class NavigationBarViewModel : ViewModelBase
         Button3Color = Colors["PrimaryColor"];
         Button4Color = Colors["PrimaryColor"];
         Button5Color = Colors["PrimaryColor"];
+    }
+    
+    // Læser forbindelsesstrengen "AbsenceDB" fra appsettings.json i den mappe, programmet kører fra.
+    // Viser en fejlbesked og returnerer null, hvis filen eller forbindelsesstrengen mangler
+    private static string? ReadConnectionString()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+        if (!File.Exists(path))
+        {
+            MessageBox.Show("Filen appsettings.json mangler. Kopiér appsettings.example.json til appsettings.json " +
+                "i mappen AbsenceProject.UI, og byg programmet igen. Se README.md.",
+                "Fejl i opsætningen", MessageBoxButton.OK, MessageBoxImage.Error);
+            return null;
+        }
+
+        var configuration = new ConfigurationBuilder()
+            .AddJsonFile(path)
+            .Build();
+
+        var connectionString = configuration.GetConnectionString("AbsenceDB"); // Læser "ConnectionStrings": { "AbsenceDB": ... }
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            MessageBox.Show("appsettings.json indeholder ingen forbindelsesstreng med navnet \"AbsenceDB\". Se README.md.",
+                "Fejl i opsætningen", MessageBoxButton.OK, MessageBoxImage.Error);
+            return null;
+        }
+
+        return connectionString;
     }
 }

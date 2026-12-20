@@ -12,7 +12,7 @@ public class StudentViewModel : ViewModelBase
 {
     private AbsenceService _absenceService;
     private static Calendar _calendar = CultureInfo.InvariantCulture.Calendar;
-    private List<Student> _students;
+    private IStudentRepository _studentRepository;
     
     private Student _selectedStudent;
     public Student SelectedStudent
@@ -93,11 +93,11 @@ public class StudentViewModel : ViewModelBase
     
     public ICommand GoBackCommand { get; set; }
 
-    public StudentViewModel(Student student, AbsenceService absenceService, List<Student> students)
+    public StudentViewModel(Student student, AbsenceService absenceService, IStudentRepository studentRepository)
     {
         GoBackCommand = new RelayCommand(GoBack);
         
-        _students = students;
+        _studentRepository = studentRepository;
         SelectedStudent = student;
         _absenceService = absenceService;
         
@@ -111,6 +111,6 @@ public class StudentViewModel : ViewModelBase
 
     public void GoBack(object? parameter)
     {
-        App.NavigationService.NavigateTo(new StudentListViewModel(_absenceService, _students));
+        App.NavigationService.NavigateTo(new StudentListViewModel(_absenceService, _studentRepository));
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
+using AbsenceProject.Core.Interfaces;
 using AbsenceProject.Core.Models;
 using AbsenceProject.Core.Services;
 using AbsenceProject.UI.Services;
@@ -10,7 +11,7 @@ namespace AbsenceProject.UI.ViewModels;
 public class StudentListViewModel : ViewModelBase
 {
     private AbsenceService _absenceService;
-    private List<Student> _studentsList;
+    private IStudentRepository _studentRepository;
     
     private ObservableCollection<Student> _students = new ObservableCollection<Student>();
     public ObservableCollection<Student> Students
@@ -35,11 +36,18 @@ public class StudentListViewModel : ViewModelBase
         }
     }
     
-    public StudentListViewModel(AbsenceService absenceService, List<Student> students)
+    public StudentListViewModel(AbsenceService absenceService, IStudentRepository studentrpository)
     {
         _absenceService = absenceService;
-        _studentsList = students;
+        _studentRepository = studentrpository;
+        
+        LoadAllStudents();
+    }
 
+    public void LoadAllStudents()
+    {
+        List<Student> students = _studentRepository.GetAll();
+        
         foreach (var student in students)
         {
             Students.Add(student);
@@ -48,6 +56,6 @@ public class StudentListViewModel : ViewModelBase
     
     public void GoToStudent()
     {
-        App.NavigationService.NavigateTo(new StudentViewModel(SelectedStudent, _absenceService, _studentsList));
+        App.NavigationService.NavigateTo(new StudentViewModel(SelectedStudent, _absenceService, _studentRepository));
     }
 }

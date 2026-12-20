@@ -6,10 +6,10 @@ namespace AbsenceProject.Core.Services;
 
 public class AbsenceService
 {
-    private InMemoryStudentRepository _studentRepository;
-    private InMemoryAttendanceRepository _attendanceRepository;
+    private IStudentRepository _studentRepository;
+    private IAttendanceRepository _attendanceRepository;
 
-    public AbsenceService(InMemoryStudentRepository studentRepository, InMemoryAttendanceRepository attendanceRepository)
+    public AbsenceService(IStudentRepository studentRepository, IAttendanceRepository attendanceRepository)
     {
         _studentRepository = studentRepository;
         _attendanceRepository = attendanceRepository;
