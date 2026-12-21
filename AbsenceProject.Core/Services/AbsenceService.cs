@@ -7,7 +7,8 @@ namespace AbsenceProject.Core.Services;
 public static class AbsenceService
 {
     
-    public static (string, string, string) CalculateAbsence(Student student, DateOnly startDate, DateOnly endDate, IAttendanceRepository attendanceRepository)
+    public static (string, string, string) CalculateAbsence(Student student, DateOnly startDate,
+        DateOnly endDate, IAttendanceRepository attendanceRepository)
     {
         
         List<Attendance> attendances = attendanceRepository.GetByStudentId(student.StudentId);
