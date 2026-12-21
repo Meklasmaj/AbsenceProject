@@ -31,26 +31,26 @@ Kør de fire scripts i `AbsenceProject.Core/Database` i denne rækkefølge, logg
 
 | Nr. | Script | Gør |
 |---|---|---|
-| 1 | `CreateDatabase.sql` | Opretter databasen `AbsenceDB`, alle tabeller og testdata |
-| 2 | `ViewsAndProcedures.sql` | Opretter views og stored procedures |
-| 3 | `Roles.sql` | Opretter studievejleder-rollen og giver den rettigheder |
-| 4 | `DemoLogins.sql` | Opretter demo-login til studievejlederen i testdata |
+| 1 | `01 CreateDatabase.sql` | Opretter databasen `AbsenceDB`, alle tabeller og testdata |
+| 2 | `02 ViewsAndProcedures.sql` | Opretter views og stored procedures |
+| 3 | `03 Roles.sql` | Opretter studievejleder-rollen `role_advisor` og giver den rettigheder |
+| 4 | `04 DemoLogins.sql` | Opretter demo-login til studievejlederen i testdata |
 
 **I SSMS:** Åbn scriptet med **File → Open → File**, og klik **Execute** (F5).
 
 **Med sqlcmd:** Kør fra mappen `AbsenceProject.Core/Database`:
 
 ```powershell
-sqlcmd -S localhost -E -C -b -f 65001 -i CreateDatabase.sql
-sqlcmd -S localhost -E -C -b -f 65001 -i ViewsAndProcedures.sql
-sqlcmd -S localhost -E -C -b -f 65001 -i Roles.sql
-sqlcmd -S localhost -E -C -b -f 65001 -i DemoLogins.sql
+sqlcmd -S localhost -E -C -b -f 65001 -i "01 CreateDatabase.sql"
+sqlcmd -S localhost -E -C -b -f 65001 -i "02 ViewsAndProcedures.sql"
+sqlcmd -S localhost -E -C -b -f 65001 -i "03 Roles.sql"
+sqlcmd -S localhost -E -C -b -f 65001 -i "04 DemoLogins.sql"
 ```
 
 `-f 65001` sørger for, at æ, ø og å bliver læst rigtigt. Bruger du SQL Server Express, hedder serveren
 typisk `localhost\SQLEXPRESS` i stedet for `localhost`.
 
-> **Bemærk:** `CreateDatabase.sql` sletter og genopretter alle tabeller. Alle data i `AbsenceDB` går tabt.
+> **Bemærk:** `01 CreateDatabase.sql` sletter og genopretter alle tabeller. Alle data i `AbsenceDB` går tabt.
 > Alle scripts kan køres flere gange.
 
 ### 3. Opret appsettings.json
@@ -62,13 +62,13 @@ med i Git, fordi den kan indeholde passwords. Kopiér eksemplet i samme mappe:
 Copy-Item AbsenceProject.UI\appsettings.example.json AbsenceProject.UI\appsettings.json
 ```
 
-Programmet logger ind som den bruger, der står i forbindelsen. Her er det studievejlederen Hanne, som er den
+Programmet logger ind som den bruger, der står i forbindelsen. Her er det studievejlederen Line, som er den
 eneste [demo-bruger](#demo-bruger).
 
 ```json
 {
   "ConnectionStrings": {
-    "AbsenceDB": "Server=localhost;Database=AbsenceDB;User Id=login_hanne;Password=Demo-Hanne-2026!;TrustServerCertificate=True;"
+    "AbsenceDB": "Server=localhost;Database=AbsenceDB;User Id=login_line;Password=Demo-Line-2026!;Encrypt=True;TrustServerCertificate=True;"
   }
 }
 ```
@@ -85,12 +85,12 @@ dotnet run --project AbsenceProject.UI
 
 ## Demo-bruger
 
-`DemoLogins.sql` opretter én medarbejder, studievejlederen Hanne Dahl. Loginet må kun køre studievejleder-rollens stored
-procedures og ser kun eleverne i de klasser, Hanne er studievejleder for. Det har ingen rettigheder til tabellerne.
+`04 DemoLogins.sql` opretter login til én medarbejder, studievejlederen Line Christensen. Loginet må kun køre studievejleder-rollens stored
+procedures og ser kun eleverne i de klasser, Line er studievejleder for. Det har ingen rettigheder til tabellerne.
 
 | Navn | Rolle | Login | Password | Ser |
 |---|---|---|---|---|
-| Hanne Dahl | Studievejleder | `login_hanne` | `Demo-Hanne-2026!` | Eleverne i 1.a og 1.b og deres fremmøde |
+| Line Christensen | Studievejleder (`role_advisor`) | `login_line` | `Demo-Line-2026!` | Eleverne i 1.a og 1.b og deres fremmøde |
 
 > Dette login og password er kun til demo og må aldrig bruges på en rigtig server.
 
