@@ -139,10 +139,13 @@ public static class AbsenceService
 
         try
         {
-            lesson = attendance?.Lesson;
 
             string type;
-            if (attendance.AbsenceType == null)
+            if (attendance == null)
+            {
+                return ("", "", "", "");
+            }
+            else if (attendance.AbsenceType == null)
             {
                 type = "Fravær";
             }
@@ -150,6 +153,7 @@ public static class AbsenceService
             {
                 type = attendance.AbsenceType.IsIncluded ? "Fravær" : "Godkendt fravær";
             }
+            lesson = attendance?.Lesson;
 
             return (lesson.Date.ToString(), lesson.LessonNumber.ToString(), lesson.Team.Name, type);
         }
