@@ -19,7 +19,7 @@ namespace AbsenceProject.Core.Repositories
             AddCounselorClasses(students, attendances);
         }
 
-        // Hanne er studievejleder for 1.a (id 1) og 1.b (id 2) ligesom i CreateDatabase.sql.
+        // Line er studievejleder for 1.a (id 1) og 1.b (id 2) ligesom i CreateDatabase.sql.
         // Derefter viser GetAll osv. kun elever og fremmøde i de to klasser, ligesom når login_hanne bruger databasen.
         // Begge repositories skal kende klasserne, så de viser de samme elever.
         // Tilføjes til sidst, fordi AddAttendances og AddAbsences skal kunne se alle elever
