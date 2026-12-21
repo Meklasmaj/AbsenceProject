@@ -53,6 +53,24 @@ public class AbsenceService
                     }
                 }
             }
+            else if (attendance.Status == AttendanceStatus.Absent)
+            {
+                // Adds absence in a set timeframe
+                if (attendance.Lesson.Date >= startDate &&
+                    attendance.Lesson.Date <= endDate)
+                {
+                    periodAbsentCount += attendance.AbsenceRate ?? 0;
+                }
+                    
+                // Adds every absence
+                totalAbsentCount += attendance.AbsenceRate ?? 0;
+
+                // Adds unique absent lessons
+                if (!lessons.Contains(attendance.Lesson))
+                {
+                    lessons.Add(attendance.Lesson);
+                }
+            }
             
         }
         
@@ -77,6 +95,10 @@ public class AbsenceService
                     {
                         weekAbsentCount += attendance.AbsenceRate ?? 0;
                     }
+                }
+                else if (attendance.Status == AttendanceStatus.Absent)
+                {
+                    weekAbsentCount += attendance.AbsenceRate ?? 0;
                 }
                
                 weekAttendances.Add(attendance);
@@ -127,7 +149,15 @@ public class AbsenceService
         {
             lesson = attendance?.Lesson;
 
-            string type = attendance.AbsenceType.IsIncluded ? "Fravær" : "Godkendt fravær";
+            string type;
+            if (attendance.AbsenceType == null)
+            {
+                type = "Fravær";
+            }
+            else
+            {
+                type = attendance.AbsenceType.IsIncluded ? "Fravær" : "Godkendt fravær";
+            }
 
             return (lesson.Date.ToString(), lesson.LessonNumber.ToString(), lesson.Team.Name, type);
         }
