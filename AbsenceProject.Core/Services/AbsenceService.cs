@@ -4,21 +4,13 @@ using AbsenceProject.Core.Repositories;
 
 namespace AbsenceProject.Core.Services;
 
-public class AbsenceService
+public static class AbsenceService
 {
-    private IStudentRepository _studentRepository;
-    private IAttendanceRepository _attendanceRepository;
-
-    public AbsenceService(IStudentRepository studentRepository, IAttendanceRepository attendanceRepository)
-    {
-        _studentRepository = studentRepository;
-        _attendanceRepository = attendanceRepository;
-    }
     
-    public (string, string, string) CalculateAbsence(Student student, DateOnly startDate, DateOnly endDate)
+    public static (string, string, string) CalculateAbsence(Student student, DateOnly startDate, DateOnly endDate, IAttendanceRepository attendanceRepository)
     {
         
-        List<Attendance> attendances = _attendanceRepository.GetByStudentId(student.StudentId);
+        List<Attendance> attendances = attendanceRepository.GetByStudentId(student.StudentId);
         List<Attendance> periodAttendances = new List<Attendance>();
         double totalAbsentCount = 0;
         double periodAbsentCount = 0;
@@ -79,9 +71,9 @@ public class AbsenceService
             lessons.Count.ToString("F0"));
     }
 
-    public string CalculateWeeklyAbsence(Student student, DateOnly startDate, DateOnly endDate)
+    public static string CalculateWeeklyAbsence(Student student, DateOnly startDate, DateOnly endDate, IAttendanceRepository attendanceRepository)
     {
-        List<Attendance> attendances = _attendanceRepository.GetByStudentId(student.StudentId);
+        List<Attendance> attendances = attendanceRepository.GetByStudentId(student.StudentId);
         List<Attendance> weekAttendances = new List<Attendance>();
         double weekAbsentCount = 0;
 
@@ -117,9 +109,9 @@ public class AbsenceService
 
     }
 
-    public (string, string, string, string) FetchLessonDetails(Student student, int index)
+    public static (string, string, string, string) FetchLessonDetails(Student student, int index, IAttendanceRepository attendanceRepository)
     {
-        List<Attendance> attendances = _attendanceRepository.GetByStudentId(student.StudentId);
+        List<Attendance> attendances = attendanceRepository.GetByStudentId(student.StudentId);
         attendances.Reverse();
         Attendance? attendance = null;
         Lesson? lesson = null;
